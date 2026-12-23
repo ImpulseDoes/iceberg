@@ -47,9 +47,13 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
     <div className="strip" ref={root}>
       {shelf.map((p) => (
         <div key={p.family} className="card" data-on={p.family === selected ? "" : undefined}>
-          <button className="face" aria-pressed={p.family === selected} onClick={() => onSelect(p.family)}>
+          <button className="face" aria-label={title(p)} aria-pressed={p.family === selected} onClick={() => onSelect(p.family)}>
             {p.version.art ? <img src={p.version.art.thumb} style={{ objectPosition: p.version.art.focus }} alt="" /> : <Mark />}
-            <span>{title(p)}</span>
+            <span>
+              {p.id}
+              <LoaderIcon name={p.loader} />
+              {p.loader !== "Vanilla" && p.loader}
+            </span>
           </button>
           {p.family === selected && <Tune family={p.family} versions={p.versions} value={p.id} onChange={onVersion} />}
         </div>

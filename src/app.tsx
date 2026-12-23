@@ -92,6 +92,7 @@ export function App() {
     const root = document.documentElement
 
     root.style.setProperty("--blur", BLUR[prefs.blur] ?? BLUR.Normal)
+    root.style.setProperty("--ui", `${(parseFloat(prefs.scale) || 100) / 100}`)
     root.toggleAttribute("data-still", !prefs.motion)
 
   }, [prefs])

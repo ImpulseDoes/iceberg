@@ -24,16 +24,17 @@ const still = () => "still" in document.documentElement.dataset || matchMedia("(
 function measure(el: HTMLElement) {
 
   const { left, top, height } = el.getBoundingClientRect()
+  const zoom = el.currentCSSZoom
 
   const spots = new Map([...el.children].map((c): [Element, Spot] => {
 
     const r = c.getBoundingClientRect()
 
-    return [c, { x: r.left - left, y: r.top - top, opacity: getComputedStyle(c).opacity }]
+    return [c, { x: (r.left - left) / zoom, y: (r.top - top) / zoom, opacity: getComputedStyle(c).opacity }]
 
   }))
 
-  return { height, spots }
+  return { height: height / zoom, spots }
 
 }
 

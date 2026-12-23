@@ -18,6 +18,7 @@ pub struct Settings {
     pub loader: String,
     pub betas: bool,
     pub minecraft: bool,
+    pub scale: String,
     pub blur: String,
     pub motion: bool,
 }
@@ -33,6 +34,7 @@ impl Default for Settings {
             loader: "Fabric".into(),
             betas: true,
             minecraft: true,
+            scale: "100%".into(),
             blur: "Normal".into(),
             motion: true,
         }

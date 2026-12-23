@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { LOADERS } from "./catalog"
 import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
-import { BLUR, type Machine, type Prefs } from "./prefs"
+import { BLUR, SCALES, type Machine, type Prefs } from "./prefs"
 
 type Props = {
   machine: Machine,
@@ -157,6 +157,9 @@ export function Settings({ machine, onChange, onReload, onNotify }: Props) {
         </Line>
       </Group>
       <Group name="Appearance">
+        <Line name="UI scale" about="How big Home and Versions are.">
+          <Menu label="UI scale" value={values.scale} options={SCALES} onChange={(scale) => onChange({ scale })} />
+        </Line>
         <Line name="Background blur" about="On every page except Home.">
           <Menu label="Background blur" value={values.blur} options={Object.keys(BLUR) as Prefs["blur"][]} onChange={(blur) => onChange({ blur })} />
         </Line>

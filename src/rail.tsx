@@ -52,7 +52,7 @@ export function Rail({ years, current, onJump }: Props) {
 
   const locate = (e: React.PointerEvent) => {
 
-    const y = e.clientY - root.current!.getBoundingClientRect().top
+    const y = (e.clientY - root.current!.getBoundingClientRect().top) / root.current!.currentCSSZoom
 
     return Math.max(0, Math.min(years.length - 1, y / PITCH - 0.5))
 

@@ -10,6 +10,7 @@ export type Prefs = {
   loader: Loader,
   betas: boolean,
   minecraft: boolean,
+  scale: string,
   blur: "Off" | "Light" | "Normal" | "Strong",
   motion: boolean,
 }
@@ -23,5 +24,6 @@ export type Machine = {
 }
 
 export const BLUR: Record<Prefs["blur"], string> = { Off: "0px", Light: "0.2vw", Normal: "0.42vw", Strong: "0.9vw" }
+export const SCALES = ["75%", "90%", "100%", "115%", "130%"]
 export const Preferences = createContext<Prefs | undefined>(undefined)
 export const usePrefs = () => useContext(Preferences)

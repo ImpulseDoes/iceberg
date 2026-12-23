@@ -6,7 +6,9 @@
   --deep: #0c2344;
   --text: #f1f8fd;
   --soft: rgb(241 248 253 / 0.84);
-  --side: 44px;
+  --ui: 1;
+  --margin: 44px;
+  --side: var(--margin);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   font: 400 15px/1.5 "Lexend Variable", "Segoe UI", sans-serif;
   color: var(--text);
@@ -650,6 +652,12 @@ nav button[aria-current]::after {
   background: rgb(5 17 36 / 0.22);
 }
 
+.home,
+.versions {
+  --side: calc(var(--margin) / var(--ui));
+  zoom: var(--ui);
+}
+
 .home {
   --shelf: round(clamp(150px, 25vh, 260px), 2px);
   position: relative;
@@ -704,7 +712,7 @@ nav button[aria-current]::after {
 }
 
 .strip .card {
-  flex: 0 0 round(calc((100% - 48px) / 3.22), 1px);
+  flex: 0 0 round(calc((100% - 48px) / 3.22 * var(--ui)), 1px);
 }
 
 .face {
@@ -778,7 +786,7 @@ nav button[aria-current]::after {
   position: fixed;
   inset: auto;
   margin: 0;
-  max-height: min(330px, 60vh);
+  max-height: min(330px, 60vh / var(--ui));
   padding: 6px;
   border: 0;
   border-radius: 10px;
@@ -896,6 +904,16 @@ nav button[aria-current]::after {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.strip .card .loader {
+  position: static;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 8px;
+  vertical-align: -2px;
+  transform: none;
 }
 
 .strip .card[data-on] span {
@@ -1046,6 +1064,7 @@ nav button[aria-current]::after {
 
 /* longhand on purpose: the build breaks animation-timeline inside the shorthand */
 .versions {
+  padding-top: calc(64px / var(--ui));
   isolation: isolate;
   timeline-scope: --depth;
 }
@@ -1096,7 +1115,7 @@ nav button[aria-current]::after {
 }
 
 .installed.tall {
-  min-height: calc(100vh - 208px);
+  min-height: calc((100vh - 64px) / var(--ui) - 144px);
   margin-bottom: 0;
 }
 
@@ -2160,7 +2179,7 @@ nav button[aria-current]::after {
 @media (max-width: 1080px) {
 
   :root {
-    --side: 32px;
+    --margin: 32px;
   }
 
   .family {

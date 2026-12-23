@@ -22,10 +22,11 @@ export function Tune({ family, versions, value, onChange }: Props) {
     if (e.newState !== "open") return
 
     const box = e.currentTarget.previousElementSibling!.getBoundingClientRect()
+    const zoom = e.currentTarget.currentCSSZoom
 
-    e.currentTarget.style.right = `${Math.min(innerWidth - box.right, innerWidth - WIDTH - 12)}px`
+    e.currentTarget.style.right = `${Math.min((innerWidth - box.right) / zoom, innerWidth / zoom - WIDTH - 12)}px`
     e.currentTarget.style.width = `${WIDTH}px`
-    e.currentTarget.style.bottom = `${innerHeight - box.top + 4}px`
+    e.currentTarget.style.bottom = `${(innerHeight - box.top) / zoom + 4}px`
     setOpen(true)
 
   }
