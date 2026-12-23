@@ -396,6 +396,7 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
     out.extend(words(&settings.args));
     out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
     out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
+    out.push(format!("-Dice.home={}", path(&root.join("ice"))));
 
     if settings.discord && !presence::ID.is_empty() {
         out.push(format!("-Dice.discord={}", presence::ID));

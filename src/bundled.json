@@ -65,14 +65,6 @@
       "size": 219961
     },
     {
-      "project": "w7ThoJFB",
-      "title": "Zoomify",
-      "file": "zoomify-2.15.2+1.21.11.jar",
-      "url": "https://cdn.modrinth.com/data/w7ThoJFB/versions/gI5KZI8V/zoomify-2.15.2%2B1.21.11.jar",
-      "sha1": "e1f738a9026e9f087d96861935f994b010b8131a",
-      "size": 873443
-    },
-    {
       "project": "zV5r3pPn",
       "title": "3D Skin Layers",
       "file": "skinlayers3d-fabric-1.12.0-mc1.21.11.jar",
@@ -127,22 +119,6 @@
       "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/H5PKdRcX/cloth-config-21.11.169-fabric.jar",
       "sha1": "306a8264fc7c76881689f112134676177d7d7a57",
       "size": 1149266
-    },
-    {
-      "project": "1eAoo2KR",
-      "title": "YetAnotherConfigLib",
-      "file": "yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar",
-      "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/pHWDw3Vc/yet_another_config_lib_v3-3.8.2%2B1.21.11-fabric.jar",
-      "sha1": "f99cda70903f16dd6927a276150b2762b4d5ab66",
-      "size": 1126948
-    },
-    {
-      "project": "Ha28R6CL",
-      "title": "Fabric Language Kotlin",
-      "file": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
-      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
-      "sha1": "0f6486d270a42d8004139b593fee2367756a3b2b",
-      "size": 8344584
     }
   ]
 }
