@@ -1,16 +1,19 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod account;
+mod download;
 mod home;
 mod idle;
 mod instances;
+mod launch;
+mod optimise;
 mod settings;
+mod tray;
 
 use home::home;
 use serde::de::IgnoredAny;
 use serde_json::{json, Value};
 use std::{fs, path::Path, time::Duration};
-use tauri::Manager;
 
 const SOURCES: [(&str, &str); 6] = [
     ("manifest", "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"),
@@ -116,14 +119,7 @@ async fn catalog(app: tauri::AppHandle, fresh: bool) -> Result<Option<Value>, St
 #[tauri::command]
 async fn installed(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
     let ours = home(&app)?;
-    let official = if cfg!(target_os = "windows") {
-        app.path().data_dir().map(|d| d.join(".minecraft"))
-    } else if cfg!(target_os = "macos") {
-        app.path().data_dir().map(|d| d.join("minecraft"))
-    } else {
-        app.path().home_dir().map(|d| d.join(".minecraft"))
-    }
-    .map_err(|e| e.to_string())?;
+    let official = home::official(&app)?;
 
     tauri::async_runtime::spawn_blocking(move || {
         let mut found: Vec<Value> = Vec::new();
@@ -155,7 +151,9 @@ fn identify(profile: &str) -> Option<Value> {
     let libraries: Vec<&str> = json["libraries"].as_array().into_iter().flatten().filter_map(|l| l["name"].as_str()).collect();
     let has = |start: &str| libraries.iter().any(|l| l.starts_with(start));
 
-    let loader = if has("org.quiltmc:quilt-loader") {
+    let loader = if json["id"].as_str().is_some_and(|id| id.ends_with("-iceberg")) {
+        "Iceberg"
+    } else if has("org.quiltmc:quilt-loader") {
         "Quilt"
     } else if has("net.fabricmc:fabric-loader") {
         "Fabric"
@@ -180,6 +178,7 @@ fn main() {
             catalog,
             installed,
             idle::rest,
+            launch::launch,
             settings::settings,
             settings::save_settings,
             settings::clear_cache,
@@ -220,6 +219,8 @@ mod tests {
             seen(json!({ "id": "fabric-loader-0.16.9-1.21.4", "inheritsFrom": "1.21.4", "libraries": [fabric, { "name": "net.fabricmc:fabric-loader:0.16.9" }] })),
             is("1.21.4", "Fabric")
         );
+
+        assert_eq!(seen(json!({ "id": "1.21.11-iceberg", "inheritsFrom": "1.21.11", "libraries": [{ "name": "net.fabricmc:fabric-loader:0.20.1" }] })), is("1.21.11", "Iceberg"));
 
         assert_eq!(
             seen(json!({ "id": "quilt-loader-0.27.1-1.21.4", "inheritsFrom": "1.21.4", "libraries": [fabric, { "name": "org.quiltmc:quilt-loader:0.27.1" }] })),

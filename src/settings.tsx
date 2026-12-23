@@ -16,7 +16,7 @@ const LEAST = 1024
 const SPARE = 2048
 const STEP = 512
 const WINDOWS = ["854 × 480", "1280 × 720", "1600 × 900", "1920 × 1080", "Fullscreen"]
-const AFTER = ["Keep Iceberg open", "Minimize Iceberg", "Close Iceberg"]
+const AFTER = ["Hide to tray", "Keep Iceberg open", "Minimize Iceberg", "Close Iceberg"]
 const gb = (mb: number) => `${mb / 1024} GB`
 const size = (bytes: number) => (bytes < 1e6 ? `${Math.ceil(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
 

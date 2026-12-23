@@ -343,6 +343,15 @@ nav button[aria-current]::after {
   background: #93cdf0;
 }
 
+.play:disabled {
+  background: #7fb2d6;
+  font-variant-numeric: tabular-nums;
+}
+
+.play[data-stage="Downloading"] {
+  background: linear-gradient(90deg, var(--ice) var(--done), #7fb2d6 var(--done));
+}
+
 .secondary {
   padding: 0 14px 0 18px;
   gap: 10px;

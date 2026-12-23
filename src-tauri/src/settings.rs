@@ -27,7 +27,7 @@ impl Default for Settings {
         Self {
             memory: 4096.min(ram() / 2),
             window: "854 × 480".into(),
-            after: "Keep Iceberg open".into(),
+            after: "Hide to tray".into(),
             java: String::new(),
             args: String::new(),
             loader: "Fabric".into(),

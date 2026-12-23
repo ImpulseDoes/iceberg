@@ -20,6 +20,18 @@ pub fn home(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     claim(&base)
 }
 
+pub fn official(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+
+    if cfg!(target_os = "windows") {
+        app.path().data_dir().map(|d| d.join(".minecraft"))
+    } else if cfg!(target_os = "macos") {
+        app.path().data_dir().map(|d| d.join("minecraft"))
+    } else {
+        app.path().home_dir().map(|d| d.join(".minecraft"))
+    }
+    .map_err(|e| e.to_string())
+}
+
 fn claim(base: &Path) -> Result<PathBuf, String> {
 
     let dirs = NAMES.map(|name| base.join(name));

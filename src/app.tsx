@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core"
+import { Channel, invoke } from "@tauri-apps/api/core"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Backdrop } from "./backdrop"
@@ -8,6 +8,7 @@ import { Hint } from "./hint"
 import { Home, type Slot } from "./home"
 import type { Install } from "./installed"
 import { Close, Gear, Mark, Maximize, Minimize } from "./icons"
+import type { Run, Step } from "./play"
 import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
 import { Profile } from "./profile"
 import { Settings } from "./settings"
@@ -53,6 +54,7 @@ export function App() {
   const [saved, setSaved] = useState<Saved | null>(restore)
   const [toast, setToast] = useState({ text: "", on: false })
   const [machine, setMachine] = useState<Machine>()
+  const [run, setRun] = useState<Run>()
   const timer = useRef(0)
   const prefs = machine?.values
 
@@ -205,7 +207,22 @@ export function App() {
   }
 
   const take = (i: Install) => select(i.version.family, { id: i.version.id, loader: i.loader })
-  const launch = () => notify("Launching isn't built yet. This is the interface only.")
+
+  const launch = async ({ id, loader }: Pick) => {
+
+    if (loader !== "Iceberg") return notify("Only Iceberg can launch for now. It runs on 1.21.11.")
+    if (run) return notify("The game is already running.")
+
+    const tell = new Channel<Step>((step) => setRun({ id, loader, ...step }))
+
+    setRun({ id, loader, stage: "Checking", percent: null })
+
+    await invoke("launch", { game: id, loader, tell }).catch((e) => notify(String(e)))
+
+    setRun(undefined)
+    look()
+
+  }
 
   const win = getCurrentWindow()
 
@@ -250,11 +267,12 @@ export function App() {
               shelf={shelf}
               pick={pick}
               total={versions.length}
+              run={run}
               onSelect={select}
               onVersion={choose}
               onLoader={setLoader}
               onAll={() => setPage("Versions")}
-              onLaunch={launch}
+              onLaunch={() => launch(pick)}
             />
           )}
           {page === "Versions" && (
@@ -266,9 +284,10 @@ export function App() {
                 installs,
                 picks: saved?.picks ?? {},
                 selected: pick.family,
+                run,
                 onPick: take,
                 onView: (i) => (take(i), setPage("Home")),
-                onLaunch: (i) => (take(i), launch()),
+                onLaunch: (i) => (take(i), launch({ id: i.version.id, loader: i.loader })),
               }}
             />
           )}

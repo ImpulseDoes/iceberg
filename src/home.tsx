@@ -4,6 +4,7 @@ import { LOADERS, type Loader, type Version } from "./catalog"
 import { useGlide } from "./glide"
 import { Block, Blocks, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
+import { Play, type Run } from "./play"
 import { Tune } from "./tune"
 
 export type Slot = Pick & { family: string, version: Version, versions: Version[] }
@@ -12,6 +13,7 @@ type Props = {
   shelf: Slot[],
   pick: Slot,
   total: number,
+  run?: Run,
   onSelect: (family: string) => void,
   onVersion: (v: Version) => void,
   onLoader: (l: Loader) => void,
@@ -57,7 +59,7 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
 
 }
 
-export function Home({ shelf, pick, total, onSelect, onVersion, onLoader, onAll, onLaunch }: Props) {
+export function Home({ shelf, pick, total, run, onSelect, onVersion, onLoader, onAll, onLaunch }: Props) {
 
   const { version } = pick
 
@@ -67,9 +69,7 @@ export function Home({ shelf, pick, total, onSelect, onVersion, onLoader, onAll,
         <h1>{title(pick)}</h1>
         <p>{version.drop ?? version.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
         <div className="actions">
-          <button className="primary" onClick={onLaunch}>
-            Launch
-          </button>
+          <Play pick={pick} run={run} onLaunch={onLaunch} />
           <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />
         </div>
       </section>

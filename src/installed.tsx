@@ -1,6 +1,7 @@
 import type { Art, Loader, Version } from "./catalog"
 import { Arrow, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
+import { Play, type Run } from "./play"
 
 export type Install = {
   version: Version,
@@ -11,6 +12,7 @@ type Props = {
   installs: Install[],
   picks: Record<string, { id: string, loader: Loader }>,
   selected: string,
+  run?: Run,
   tall?: boolean,
   onPick: (i: Install) => void,
   onView: (i: Install) => void,
@@ -21,7 +23,7 @@ const SIZES = "((min-width: 1400px) or (min-height: 900px)) 1920px, 720px"
 const sources = (art: Art) => ({ src: art.thumb, srcSet: `${art.thumb} 720w, ${art.url} 1920w`, sizes: SIZES })
 const name = (i: Install) => (i.loader === "Vanilla" ? i.version.id : `${i.version.id} ${i.loader}`)
 
-export function Installed({ installs, picks, selected, tall, onPick, onView, onLaunch }: Props) {
+export function Installed({ installs, picks, selected, run, tall, onPick, onView, onLaunch }: Props) {
 
   const families = [...new Set(installs.map((i) => i.version.family))].map((family) => {
 
@@ -74,9 +76,7 @@ export function Installed({ installs, picks, selected, tall, onPick, onView, onL
           )}
         </div>
         <div className="row">
-          <button className="primary" onClick={() => onLaunch(shown)}>
-            Launch
-          </button>
+          <Play pick={{ id: version.id, loader: shown.loader }} run={run} onLaunch={() => onLaunch(shown)} />
           <button className="secondary" onClick={() => onView(shown)}>
             View
             <Arrow />

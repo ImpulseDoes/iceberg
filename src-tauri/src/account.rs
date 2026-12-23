@@ -61,6 +61,12 @@ impl Turn {
     }
 }
 
+pub struct Session {
+    pub id: String,
+    pub name: String,
+    pub token: String,
+}
+
 struct Refused {
     status: u16,
     body: Value,
@@ -110,7 +116,7 @@ fn explain(step: &str, r: Refused) -> String {
     }
 }
 
-fn enter(hosts: &Hosts, access: &str) -> Result<Profile, String> {
+fn enter(hosts: &Hosts, access: &str) -> Result<(Profile, String), String> {
 
     let agent = agent();
     let post = |url: String, body: Value| read_reply(agent.post(&url).set("Accept", "application/json").send_json(body));
@@ -145,11 +151,13 @@ fn enter(hosts: &Hosts, access: &str) -> Result<Profile, String> {
     let profile = read_reply(profile).map_err(|r| explain("profile", r))?;
     let skin = profile["skins"].as_array().into_iter().flatten().find(|s| s["state"] == "ACTIVE");
 
-    Ok(Profile {
+    let profile = Profile {
         id: text(&profile["id"]),
         name: text(&profile["name"]),
         skin: skin.and_then(|s| s["url"].as_str()).map(|url| url.replacen("http://", "https://", 1)),
-    })
+    };
+
+    Ok((profile, text(&game["access_token"])))
 }
 
 fn secret() -> Result<String, String> {
@@ -321,7 +329,7 @@ pub async fn sign_in(app: tauri::AppHandle) -> Result<Option<Profile>, String> {
 
         let grant = [("grant_type", "authorization_code"), ("code", &code), ("redirect_uri", &redirect), ("code_verifier", &verifier)];
         let (access, refresh) = tokens(&hosts, &grant).map_err(|r| explain("Microsoft", r))?;
-        let profile = enter(&hosts, &access)?;
+        let (profile, _) = enter(&hosts, &access)?;
 
         if !wanted() {
             return Ok(None);
@@ -335,47 +343,53 @@ pub async fn sign_in(app: tauri::AppHandle) -> Result<Option<Profile>, String> {
     .map_err(|e| e.to_string())?
 }
 
+fn renew(app: &tauri::AppHandle) -> Result<Option<(Profile, String)>, String> {
+
+    let turn = app.state::<Turn>().next();
+    let hosts = Hosts::live();
+    let home = home(app)?;
+
+    let Some(saved) = load(&home) else { return Ok(None) };
+
+    let token = BASE64_STANDARD.decode(&saved.token).ok().and_then(|t| seal(&t, false)).and_then(|t| String::from_utf8(t).ok());
+    let grant = [("grant_type", "refresh_token"), ("refresh_token", token.as_deref().unwrap_or_default())];
+
+    let (access, refresh) = match tokens(&hosts, &grant) {
+        Ok(pair) => pair,
+        Err(r) if token.is_none() || r.body["error"] == "invalid_grant" => {
+
+            if app.state::<Turn>().is(turn) {
+                let _ = fs::remove_file(home.join("account.json"));
+            }
+
+            return Ok(None);
+        }
+        Err(r) => return Err(explain("Microsoft", r)),
+    };
+
+    if app.state::<Turn>().is(turn) {
+        save(&home, &saved.profile, &refresh)?;
+    }
+
+    let (profile, token) = enter(&hosts, &access)?;
+
+    if app.state::<Turn>().is(turn) {
+        save(&home, &profile, &refresh)?;
+    }
+
+    Ok(Some((profile, token)))
+}
+
+pub fn session(app: &tauri::AppHandle) -> Result<Option<Session>, String> {
+    Ok(renew(app)?.map(|(profile, token)| Session { id: profile.id, name: profile.name, token }))
+}
+
 #[tauri::command]
 pub async fn refresh_account(app: tauri::AppHandle) -> Result<Option<Profile>, String> {
 
-    tauri::async_runtime::spawn_blocking(move || {
-
-        let turn = app.state::<Turn>().next();
-        let hosts = Hosts::live();
-        let home = home(&app)?;
-
-        let Some(saved) = load(&home) else { return Ok(None) };
-
-        let token = BASE64_STANDARD.decode(&saved.token).ok().and_then(|t| seal(&t, false)).and_then(|t| String::from_utf8(t).ok());
-        let grant = [("grant_type", "refresh_token"), ("refresh_token", token.as_deref().unwrap_or_default())];
-
-        let (access, refresh) = match tokens(&hosts, &grant) {
-            Ok(pair) => pair,
-            Err(r) if token.is_none() || r.body["error"] == "invalid_grant" => {
-
-                if app.state::<Turn>().is(turn) {
-                    let _ = fs::remove_file(home.join("account.json"));
-                }
-
-                return Ok(None);
-            }
-            Err(r) => return Err(explain("Microsoft", r)),
-        };
-
-        if app.state::<Turn>().is(turn) {
-            save(&home, &saved.profile, &refresh)?;
-        }
-
-        let profile = enter(&hosts, &access)?;
-
-        if app.state::<Turn>().is(turn) {
-            save(&home, &profile, &refresh)?;
-        }
-
-        Ok(Some(profile))
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || Ok(renew(&app)?.map(|(profile, _)| profile)))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -480,7 +494,7 @@ mod tests {
             (200, json!({ "id": "f7c7", "name": "Steve", "skins": [{ "state": "INACTIVE", "url": "http://a/old" }, { "state": "ACTIVE", "url": "http://a/new" }] })),
         ]);
 
-        let profile = enter(&hosts, "ms").unwrap();
+        let profile = enter(&hosts, "ms").unwrap().0;
         let seen = server.join().unwrap();
 
         assert_eq!(profile, Profile { id: "f7c7".into(), name: "Steve".into(), skin: Some("https://a/new".into()) });

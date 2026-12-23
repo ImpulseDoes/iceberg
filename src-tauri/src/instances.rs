@@ -107,6 +107,10 @@ fn list(root: &Path) -> Vec<Instance> {
     all
 }
 
+pub fn folders(root: &Path) -> Vec<(PathBuf, String)> {
+    list(root).into_iter().map(|i| (root.join(i.id), i.game)).collect()
+}
+
 fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance, String> {
 
     let name = name.trim();
@@ -129,12 +133,7 @@ fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance,
 
                 write(root, &instance)?;
 
-                if loader == "Iceberg" {
-
-                    let mods = root.join(&instance.id).join("mods");
-
-                    fs::create_dir_all(&mods).and_then(|_| fs::write(mods.join("ice.jar"), ICE)).map_err(|e| format!("Could not add Ice: {e}"))?;
-                }
+                equip(&root.join(&instance.id), loader)?;
 
                 return Ok(instance);
             }
@@ -144,6 +143,34 @@ fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance,
     }
 
     unreachable!()
+}
+
+fn equip(folder: &Path, loader: &str) -> Result<(), String> {
+
+    let mods = folder.join("mods");
+    let jar = mods.join("ice.jar");
+
+    if loader != "Iceberg" || fs::read(&jar).is_ok_and(|old| old == ICE) {
+        return Ok(());
+    }
+
+    fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ICE)).map_err(|e| format!("Could not add Ice: {e}"))
+}
+
+pub fn pick(root: &Path, game: &str, loader: &str) -> Result<PathBuf, String> {
+
+    let name = format!("{game} {loader}");
+    let fitting: Vec<_> = list(root).into_iter().filter(|i| i.game == game && i.loader == loader).collect();
+    let known = fitting.iter().find(|i| i.id == slug(&name)).or(fitting.first()).map(|i| i.id.clone());
+
+    let folder = root.join(match known {
+        Some(id) => id,
+        None => create(root, &name, game, loader)?.id,
+    });
+
+    equip(&folder, loader)?;
+
+    Ok(folder)
 }
 
 fn fetch(agent: &ureq::Agent, item: &Download, draft: &Path) -> Result<(), String> {
@@ -388,6 +415,12 @@ mod tests {
 
         assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
         assert!(ICE.starts_with(b"PK") && !root.join("plain/mods").exists());
+
+        fs::write(root.join("ours/mods/ice.jar"), "old").unwrap();
+
+        assert_eq!(pick(&root, "1.21.11", "Iceberg").unwrap(), root.join("ours"));
+        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
+        assert_eq!(pick(&root, "1.21.11", "Quilt").unwrap(), root.join("1.21.11-quilt"));
 
         fs::remove_dir_all(root).unwrap();
     }
