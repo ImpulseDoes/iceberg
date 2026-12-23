@@ -1,0 +1,85 @@
+import type { Loader, Version } from "./catalog"
+import { Arrow, LoaderIcon, Mark } from "./icons"
+import { Menu } from "./menu"
+
+export type Install = {
+  version: Version,
+  loader: Loader,
+}
+
+type Props = {
+  installs: Install[],
+  picks: Record<string, { id: string, loader: Loader }>,
+  selected: string,
+  onPick: (i: Install) => void,
+  onView: (i: Install) => void,
+  onLaunch: (i: Install) => void,
+}
+
+const name = (i: Install) => (i.loader === "Vanilla" ? i.version.id : `${i.version.id} ${i.loader}`)
+
+export function Installed({ installs, picks, selected, onPick, onView, onLaunch }: Props) {
+
+  const families = [...new Set(installs.map((i) => i.version.family))].map((family) => {
+
+    const all = installs.filter((i) => i.version.family === family)
+    const pick = picks[family]
+
+    return { family, all, shown: all.find((i) => i.version.id === pick?.id && i.loader === pick.loader) ?? all[0] }
+
+  })
+
+  const open = families.find((f) => f.family === selected) ?? families[0]
+  const { shown } = open
+  const { version } = shown
+  const columns = Math.min(3, Math.max(1, Math.ceil(families.length / 2)))
+  const wide = families.length > 1 && families.length % 2 === 1 && families.length < 6
+
+  return (
+    <section className="installed" aria-label="Installed versions">
+      <div className="cards" style={{ gridTemplateColumns: `repeat(${families.length === 2 ? 2 : columns}, 1fr)` }}>
+        {families.map(({ family, shown: i }, n) => {
+
+          const big = families.length === 1 || (wide && n === 0)
+          const art = i.version.art
+
+          return (
+            <div key={family} className="card" data-on={family === open.family ? "" : undefined} style={{ gridColumn: wide && n === 0 ? "span 2" : undefined }}>
+              <button className="face" aria-pressed={family === open.family} aria-label={name(i)} onClick={() => onPick(i)}>
+                {art ? <img src={big ? art.url : art.thumb} style={{ objectPosition: art.focus }} alt="" /> : <Mark />}
+                <em>
+                  <LoaderIcon name={i.loader} />
+                  {i.loader}
+                </em>
+                <span>{i.version.id}</span>
+              </button>
+            </div>
+          )
+
+        })}
+      </div>
+      <aside className="panel">
+        <div className="cover">{version.art ? <img src={version.art.thumb} style={{ objectPosition: version.art.focus }} alt="" /> : <Mark />}</div>
+        <h2>{version.drop ?? version.id}</h2>
+        {version.about && <p>{version.about}</p>}
+        <div className="row">
+          Version
+          {open.all.length > 1 ? (
+            <Menu label="Installed version" value={name(shown)} options={open.all.map(name)} onChange={(o) => onPick(open.all.find((i) => name(i) === o)!)} />
+          ) : (
+            <b>{name(shown)}</b>
+          )}
+        </div>
+        <div className="row">
+          <button className="primary" onClick={() => onLaunch(shown)}>
+            Launch
+          </button>
+          <button className="secondary" onClick={() => onView(shown)}>
+            View
+            <Arrow />
+          </button>
+        </div>
+      </aside>
+    </section>
+  )
+}

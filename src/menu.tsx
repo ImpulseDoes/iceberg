@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState } from "react"
+import { Check, Chevron } from "./icons"
+
+type Props<T extends string> = {
+  label: string,
+  value: T,
+  options: T[],
+  onChange: (v: T) => void,
+  icon?: React.ReactNode,
+  glyph?: (v: T) => React.ReactNode,
+}
+
+export function Menu<T extends string>({ label, value, options, onChange, icon, glyph }: Props<T>) {
+
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+
+    if (!open) return
+
+    root.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus()
+
+    const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false)
+
+    addEventListener("pointerdown", away)
+
+    return () => removeEventListener("pointerdown", away)
+
+  }, [open])
+
+  const keys = (e: React.KeyboardEvent) => {
+
+    if (!open) return
+
+    if (e.key === "Escape") {
+
+      setOpen(false)
+      root.current?.querySelector("button")?.focus()
+
+    }
+
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+
+      e.preventDefault()
+
+      const items = [...root.current!.querySelectorAll<HTMLElement>("[role=menuitemradio]")]
+      const step = e.key === "ArrowDown" ? 1 : -1
+
+      items[(items.indexOf(document.activeElement as HTMLElement) + step + items.length) % items.length].focus()
+
+    }
+
+  }
+
+  return (
+    <div className="menu" ref={root} onKeyDown={keys}>
+      <button type="button" className={icon ? "secondary icon" : "secondary"} data-hint={icon ? label : undefined} data-hint-value={value} data-hint-side="right" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${value}`} onClick={() => setOpen(!open)}>
+        {icon ?? (
+          <>
+            {glyph?.(value)}
+            {value}
+            <Chevron />
+          </>
+        )}
+      </button>
+      {open && (
+        <div role="menu" aria-label={label}>
+          {options.map((o) => (
+            <button
+              key={o}
+              type="button"
+              role="menuitemradio"
+              aria-checked={o === value}
+              onClick={() => {
+
+                onChange(o)
+                setOpen(false)
+
+              }}
+            >
+              {glyph?.(o)}
+              {o}
+              {o === value && <Check />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
