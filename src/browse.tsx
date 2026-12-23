@@ -124,6 +124,12 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
 
   }, [type, query, offset, version.id, loader, unsupported, attempt])
 
+  useEffect(() => {
+
+    invoke("presence", { place: `Browsing ${TYPES.find(([t]) => t === type)![1].toLowerCase()}` }).catch(() => { })
+
+  }, [type])
+
   const reset = () => {
 
     setOffset(0)

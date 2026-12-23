@@ -1,4 +1,7 @@
-use crate::home::{home, store};
+use crate::{
+    home::{home, store},
+    presence,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -21,6 +24,7 @@ pub struct Settings {
     pub scale: String,
     pub blur: String,
     pub motion: bool,
+    pub discord: bool,
 }
 
 impl Default for Settings {
@@ -37,6 +41,7 @@ impl Default for Settings {
             scale: "100%".into(),
             blur: "Normal".into(),
             motion: true,
+            discord: true,
         }
     }
 }
@@ -85,6 +90,8 @@ pub fn settings(app: tauri::AppHandle) -> Result<Value, String> {
 pub fn save_settings(app: tauri::AppHandle, values: Settings) -> Result<(), String> {
 
     let text = serde_json::to_string_pretty(&values).map_err(|e| e.to_string())?;
+
+    presence::enable(values.discord);
 
     store(&home(&app)?.join("settings.json"), &text)
 }

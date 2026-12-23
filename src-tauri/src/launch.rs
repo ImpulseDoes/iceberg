@@ -4,6 +4,7 @@ use crate::{
     home::{home, official, store},
     instances,
     optimise::optimise,
+    presence,
     settings::{self, Settings},
     tray,
 };
@@ -411,6 +412,10 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
     out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
     out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
 
+    if settings.discord && !presence::ID.is_empty() {
+        out.push(format!("-Dice.discord={}", presence::ID));
+    }
+
     if !game.mods.is_empty() {
         out.push(format!("-Dfabric.addMods={}", paths(&game.mods)));
     }
@@ -532,6 +537,7 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, tell: C
         if child.try_wait().map_err(|e| e.to_string())?.is_none() {
 
             say("Playing", None);
+            presence::playing(true);
 
             if settings.after == "Close Iceberg" {
                 app.exit(0);
@@ -546,7 +552,11 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, tell: C
             }
         }
 
-        let end = child.wait().map_err(|e| e.to_string())?;
+        let end = child.wait();
+
+        presence::playing(false);
+
+        let end = end.map_err(|e| e.to_string())?;
 
         if let Some(window) = window.filter(|_| minimize) {
             let _ = window.unminimize();

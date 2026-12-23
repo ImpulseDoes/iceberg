@@ -27,6 +27,7 @@ type Saved = {
 const PAGES = ["Home", "Versions", "Browse"] as const
 export type Page = (typeof PAGES)[number] | "Settings"
 const KEY = "iceberg.home"
+const PLACES: Partial<Record<Page, string>> = { Home: "In the launcher", Versions: "Browsing versions", Settings: "In the settings" }
 
 function restore(): Saved | null {
 
@@ -84,6 +85,12 @@ export function App() {
   }, [])
 
   useEffect(measure, [measure])
+
+  useEffect(() => {
+
+    if (PLACES[page]) invoke("presence", { place: PLACES[page] }).catch(() => { })
+
+  }, [page])
 
   useEffect(() => {
 

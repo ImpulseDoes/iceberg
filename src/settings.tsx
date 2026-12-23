@@ -166,6 +166,9 @@ export function Settings({ machine, onChange, onReload, onNotify }: Props) {
         <Line name="Animations" about="Turn off for an interface that never moves.">
           <Switch label="Animations" on={values.motion} onChange={(motion) => onChange({ motion })} />
         </Line>
+        <Line name="Discord status" about="Show friends what you play in Iceberg.">
+          <Switch label="Discord status" on={values.discord} onChange={(discord) => onChange({ discord })} />
+        </Line>
       </Group>
       <Group name="Storage">
         <Line name="Iceberg folder" about={folder}>

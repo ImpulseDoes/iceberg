@@ -13,6 +13,7 @@ export type Prefs = {
   scale: string,
   blur: "Off" | "Light" | "Normal" | "Strong",
   motion: boolean,
+  discord: boolean,
 }
 
 export type Machine = {

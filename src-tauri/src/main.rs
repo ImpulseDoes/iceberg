@@ -7,6 +7,7 @@ mod idle;
 mod instances;
 mod launch;
 mod optimise;
+mod presence;
 mod settings;
 mod tray;
 
@@ -179,12 +180,19 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(account::Turn::default())
+        .setup(|app| {
+
+            presence::start(home(app.handle()).is_ok_and(|home| settings::read(&home).discord));
+
+            Ok(())
+        })
         .on_window_event(idle::watch)
         .invoke_handler(tauri::generate_handler![
             catalog,
             installed,
             idle::rest,
             launch::launch,
+            presence::presence,
             settings::settings,
             settings::save_settings,
             settings::clear_cache,
