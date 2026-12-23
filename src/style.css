@@ -1071,7 +1071,7 @@ nav button[aria-current]::after {
   display: grid;
   grid-template-columns: 1fr clamp(270px, 29%, 400px);
   gap: 16px;
-  margin-bottom: 26px;
+  margin-bottom: 64px;
 }
 
 .cards {
