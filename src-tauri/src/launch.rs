@@ -65,23 +65,8 @@ pub struct Roots {
     theirs: PathBuf,
 }
 
-#[cfg(debug_assertions)]
-fn offline() -> Option<Session> {
-    Some(Session { id: "a01e3843e5213998958af459800e4d11".into(), name: "Player".into(), token: "0".into() })
-}
-
-#[cfg(not(debug_assertions))]
-fn offline() -> Option<Session> {
-    None
-}
-
 fn session(app: &tauri::AppHandle) -> Result<Session, String> {
-
-    match (account::session(app), offline()) {
-        (Ok(Some(session)), _) | (_, Some(session)) => Ok(session),
-        (Ok(None), None) => Err("Sign in with Microsoft to play. Your profile is in the top right corner.".into()),
-        (Err(e), None) => Err(e),
-    }
+    account::session(app)?.ok_or_else(|| "Sign in with Microsoft to play. Your profile is in the top right corner.".into())
 }
 
 fn allowed(rules: &Value, features: &[&str]) -> bool {
