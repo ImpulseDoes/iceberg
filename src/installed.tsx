@@ -1,4 +1,4 @@
-import type { Loader, Version } from "./catalog"
+import type { Art, Loader, Version } from "./catalog"
 import { Arrow, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
 
@@ -11,14 +11,17 @@ type Props = {
   installs: Install[],
   picks: Record<string, { id: string, loader: Loader }>,
   selected: string,
+  tall?: boolean,
   onPick: (i: Install) => void,
   onView: (i: Install) => void,
   onLaunch: (i: Install) => void,
 }
 
+const SIZES = "((min-width: 1400px) or (min-height: 900px)) 1920px, 720px"
+const sources = (art: Art) => ({ src: art.thumb, srcSet: `${art.thumb} 720w, ${art.url} 1920w`, sizes: SIZES })
 const name = (i: Install) => (i.loader === "Vanilla" ? i.version.id : `${i.version.id} ${i.loader}`)
 
-export function Installed({ installs, picks, selected, onPick, onView, onLaunch }: Props) {
+export function Installed({ installs, picks, selected, tall, onPick, onView, onLaunch }: Props) {
 
   const families = [...new Set(installs.map((i) => i.version.family))].map((family) => {
 
@@ -36,17 +39,17 @@ export function Installed({ installs, picks, selected, onPick, onView, onLaunch 
   const wide = families.length > 1 && families.length % 2 === 1 && families.length < 6
 
   return (
-    <section className="installed" aria-label="Installed versions">
+    <section className={tall ? "installed tall" : "installed"} aria-label="Installed versions">
       <div className="cards" style={{ gridTemplateColumns: `repeat(${families.length === 2 ? 2 : columns}, 1fr)` }}>
         {families.map(({ family, shown: i }, n) => {
 
-          const big = families.length === 1 || (wide && n === 0)
+          const big = tall || families.length === 1 || (wide && n === 0)
           const art = i.version.art
 
           return (
             <div key={family} className="card" data-on={family === open.family ? "" : undefined} style={{ gridColumn: wide && n === 0 ? "span 2" : undefined }}>
               <button className="face" aria-pressed={family === open.family} aria-label={name(i)} onClick={() => onPick(i)}>
-                {art ? <img src={big ? art.url : art.thumb} style={{ objectPosition: art.focus }} alt="" /> : <Mark />}
+                {art ? <img {...(big ? sources(art) : { src: art.thumb })} style={{ objectPosition: art.focus }} alt="" /> : <Mark />}
                 <em>
                   <LoaderIcon name={i.loader} />
                   {i.loader}
@@ -59,7 +62,7 @@ export function Installed({ installs, picks, selected, onPick, onView, onLaunch 
         })}
       </div>
       <aside className="panel">
-        <div className="cover">{version.art ? <img src={version.art.thumb} style={{ objectPosition: version.art.focus }} alt="" /> : <Mark />}</div>
+        <div className="cover">{version.art ? <img {...(tall ? sources(version.art) : { src: version.art.thumb })} style={{ objectPosition: version.art.focus }} alt="" /> : <Mark />}</div>
         <h2>{version.drop ?? version.id}</h2>
         {version.about && <p>{version.about}</p>}
         <div className="row">

@@ -4,6 +4,7 @@ import { Adder } from "./adder"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Arrow, Check, Close, External, LoaderIcon, Plus } from "./icons"
 import { best, get, getBuilds, sides, spans, type Build, type Hit, type Kind, type Project as Full } from "./modrinth"
+import { usePrefs } from "./prefs"
 import { Prose } from "./prose"
 
 type Props = {
@@ -62,7 +63,10 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
 
   const ranges = useMemo(() => (data ? spans(data.full.game_versions, versions) : []), [data, versions])
   const target = { game: version.id, loader }
-  const match = data && best(data.builds, kind, target)
+  const betas = usePrefs()?.betas ?? true
+  const builds = data?.builds.filter((b) => betas || b.version_type === "release") ?? []
+  const match = best(builds, kind, target)
+  const beta = data && !match && best(data.builds, kind, target)
   const full = data?.full
   const side = full && kind === "mod" && sides(full)
   const loaders = full && kind !== "resourcepack" ? full.loaders.filter((l) => l !== "minecraft") : []
@@ -96,7 +100,7 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
       ) : (
         <>
           <div className="deeds">
-            <button className="primary" disabled={!data?.builds.length} onClick={() => setAdding(data!.builds)}>
+            <button className="primary" disabled={!builds.length} onClick={() => setAdding(builds)}>
               Add to instance
             </button>
             <button className="secondary" onClick={() => openUrl(`https://modrinth.com/${kind}/${hit.slug}`)}>
@@ -127,7 +131,7 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
                   <dt>Your pick</dt>
                   <dd className={match ? "good" : "bad"}>
                     {match && <Check />}
-                    {match ? "Works on" : "No version for"} {version.id} {loader}
+                    {match ? "Works on" : beta ? "Only a beta for" : "No version for"} {version.id} {loader}
                   </dd>
                   {loaders.length > 0 && (
                     <>

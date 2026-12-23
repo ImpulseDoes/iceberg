@@ -13,8 +13,7 @@ use std::{
 };
 use tauri::{Manager, Url};
 
-// Azure application ID, not a secret. Mojang has to approve it first: https://aka.ms/mce-reviewappid
-const CLIENT_ID: &str = "";
+const CLIENT_ID: &str = "6754f0ea-1906-4fa4-b659-72fffd1511f0";
 const SCOPE: &str = "XboxLive.signin offline_access";
 const PATIENCE: Duration = Duration::from_secs(600);
 

@@ -17,7 +17,7 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
 
     s.target = Math.min(el.scrollWidth - el.clientWidth, Math.max(0, left))
 
-    if (instant || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (instant || "still" in document.documentElement.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
       cancelAnimationFrame(s.frame)
 

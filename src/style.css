@@ -597,6 +597,18 @@ nav button[aria-current]::after {
   opacity: 1;
 }
 
+@starting-style {
+
+  .deep[data-on] {
+    opacity: 0;
+  }
+
+}
+
+[data-under] .scene {
+  visibility: hidden;
+}
+
 .deep img {
   position: absolute;
   inset: 0;
@@ -606,7 +618,7 @@ nav button[aria-current]::after {
 }
 
 .deep .blur {
-  filter: blur(0.42vw) saturate(1.2) brightness(var(--lit, 0.45));
+  filter: blur(var(--blur, 0.42vw)) saturate(1.2) brightness(var(--lit, 0.45));
 }
 
 .soft.layer img {
@@ -1074,6 +1086,49 @@ nav button[aria-current]::after {
   margin-bottom: 64px;
 }
 
+.installed.tall {
+  min-height: calc(100vh - 208px);
+  margin-bottom: 0;
+}
+
+.tall .cover {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 90px;
+}
+
+.tall .panel p {
+  flex: none;
+}
+
+.tall .panel p+.row,
+.tall .panel h2+.row {
+  margin-top: 0;
+}
+
+.dive {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 16px;
+  color: var(--soft);
+}
+
+.dive:hover {
+  color: #fff;
+}
+
+.dive svg {
+  transition: transform 0.25s var(--ease);
+}
+
+.dive:hover svg {
+  transform: translateY(3px);
+}
+
 .cards {
   display: grid;
   grid-auto-rows: minmax(150px, 1fr);
@@ -1193,7 +1248,6 @@ nav button[aria-current]::after {
   right: 0;
 }
 
-.wide,
 .empty {
   grid-column: 1 / -1;
 }
@@ -1237,6 +1291,7 @@ nav button[aria-current]::after {
 }
 
 .chips {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -1250,6 +1305,22 @@ nav button[aria-current]::after {
   background: rgb(255 255 255 / 0.11);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.chips .rest {
+  width: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.rest svg {
+  transform: rotate(-90deg);
+  transition: transform 0.2s var(--ease);
+}
+
+.rest[aria-expanded="true"] svg {
+  transform: rotate(90deg);
 }
 
 .chips button:hover {
@@ -1859,8 +1930,9 @@ nav button[aria-current]::after {
 }
 
 .settings {
-  height: 100%;
-  padding: 100px var(--side) 48px;
+  height: calc(100% - 64px);
+  margin-top: 64px;
+  padding: 36px var(--side) 48px;
   position: relative;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -1870,15 +1942,16 @@ nav button[aria-current]::after {
 
 .settings section {
   display: grid;
-  grid-template-columns: 196px minmax(0, 660px);
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 660px) minmax(0, 1fr);
   gap: 20px;
 }
 
 .settings section+section {
-  margin-top: 36px;
+  margin-top: 60px;
 }
 
 .settings h2 {
+  padding-left: clamp(0px, 8vw - 84px, 72px);
   font-size: 26px;
   line-height: 42px;
   letter-spacing: -0.02em;
@@ -1916,6 +1989,36 @@ nav button[aria-current]::after {
 .line .secondary:hover,
 .line .secondary[aria-expanded="true"] {
   background: rgb(255 255 255 / 0.2);
+}
+
+.line .secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pair {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.line input:not([type]) {
+  width: 300px;
+  height: 42px;
+  flex: none;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.11);
+  user-select: text;
+}
+
+.line input:not([type]):focus {
+  outline: 2px solid var(--ice);
+  outline-offset: 0;
+}
+
+.line input:not([type])::placeholder {
+  color: var(--soft);
 }
 
 .line .menu [role="menu"] {
@@ -2060,6 +2163,14 @@ nav button[aria-current]::after {
     column-gap: 24px;
   }
 
+}
+
+:root[data-still],
+:root[data-still] *,
+:root[data-still] ::before,
+:root[data-still] ::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

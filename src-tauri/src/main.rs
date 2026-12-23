@@ -2,10 +2,12 @@
 
 mod account;
 mod home;
+mod idle;
 mod instances;
 mod settings;
 
 use home::home;
+use serde::de::IgnoredAny;
 use serde_json::{json, Value};
 use std::{fs, path::Path, time::Duration};
 use tauri::Manager;
@@ -19,56 +21,93 @@ const SOURCES: [(&str, &str); 6] = [
     ("neoforge", "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge"),
 ];
 
-fn load(agent: &ureq::Agent, dir: &Path, name: &str, url: &str) -> Value {
+fn read(dir: &Path, name: &str) -> Option<String> {
 
-    let file = dir.join(format!("{name}.json"));
-    let fresh = agent.get(url).call().ok().and_then(|r| r.into_string().ok());
+    fs::read_to_string(dir.join(format!("{name}.json"))).ok()
+}
 
-    if let Some(text) = fresh {
+fn load(agent: &ureq::Agent, dir: &Path, name: &str, url: &str) -> Option<String> {
 
-        if let Ok(value) = serde_json::from_str(&text) {
-            
-            let _ = fs::write(&file, &text);
+    let text = agent.get(url).call().ok()?.into_string().ok()?;
 
-            return value;
-        }
+    serde_json::from_str::<IgnoredAny>(&text).ok()?;
+
+    let _ = fs::write(dir.join(format!("{name}.json")), &text);
+
+    Some(text)
+}
+
+fn pack(texts: &[Option<String>]) -> Value {
+
+    let mut out = json!({});
+
+    for ((name, _), text) in SOURCES.iter().zip(texts) {
+        out[name] = text.as_deref().and_then(|t| serde_json::from_str(t).ok()).map_or(Value::Null, |v| slim(name, v));
     }
 
-    fs::read_to_string(&file)
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or(Value::Null)
+    out
+}
+
+fn slim(name: &str, value: Value) -> Value {
+
+    let list = |key: &str, keep: &dyn Fn(&Value) -> Value| value[key].as_array().map(|all| all.iter().map(keep).collect::<Vec<_>>());
+
+    match name {
+        "manifest" => json!({
+            "latest": value["latest"],
+            "versions": list("versions", &|v| json!({ "id": v["id"], "type": v["type"], "releaseTime": v["releaseTime"] })),
+        }),
+        "notes" => json!({
+            "entries": list("entries", &|e| json!({ "version": e["version"], "shortText": e["shortText"], "image": { "url": e["image"]["url"] } })),
+        }),
+        _ => value,
+    }
 }
 
 #[tauri::command]
-async fn catalog(app: tauri::AppHandle) -> Result<Value, String> {
+async fn catalog(app: tauri::AppHandle, fresh: bool) -> Result<Option<Value>, String> {
 
     let dir = home(&app)?.join("cache");
 
     tauri::async_runtime::spawn_blocking(move || {
-    
+
+        let known = SOURCES.map(|(name, _)| read(&dir, name));
+
+        if !fresh {
+
+            let out = pack(&known);
+
+            if out["manifest"]["versions"].is_array() {
+                return Ok(Some(out));
+            }
+        }
+
         let agent = ureq::AgentBuilder::new()
             .timeout(Duration::from_secs(12))
             .user_agent("iceberg-client/0.1")
             .build();
-        let mut out = json!({});
 
-        std::thread::scope(|s| {
-            let jobs: Vec<_> = SOURCES
-                .iter()
-                .map(|(name, url)| (*name, s.spawn(|| load(&agent, &dir, name, url))))
-                .collect();
+        let latest: Vec<_> = std::thread::scope(|s| {
 
-            for (name, job) in jobs {
-                out[name] = job.join().unwrap_or(Value::Null);
-            }
+            let jobs = SOURCES.map(|(name, url)| s.spawn({
+                let (agent, dir) = (&agent, &dir);
+                move || load(agent, dir, name, url)
+            }));
+
+            jobs.into_iter().zip(&known).map(|(job, old)| job.join().ok().flatten().or_else(|| old.clone())).collect()
         });
 
-        if out["manifest"].is_null() {
+        if fresh && latest == known {
+            return Ok(None);
+        }
+
+        let out = pack(&latest);
+
+        if !out["manifest"]["versions"].is_array() {
             return Err("Could not reach Mojang's version list. Check your connection and try again.".into());
         }
 
-        Ok(out)
+        Ok(Some(out))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -134,12 +173,17 @@ fn identify(profile: &str) -> Option<Value> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(account::Turn::default())
+        .on_window_event(idle::watch)
         .invoke_handler(tauri::generate_handler![
             catalog,
             installed,
+            idle::rest,
             settings::settings,
             settings::save_settings,
+            settings::clear_cache,
+            settings::choose_java,
             settings::open_folder,
             instances::instances,
             instances::create_instance,
@@ -191,6 +235,26 @@ mod tests {
             seen(json!({ "id": "1.8.9-forge1.8.9-11.15.1.2318-1.8.9", "inheritsFrom": "1.8.9", "libraries": [{ "name": "net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9" }] })),
             is("1.8.9", "Forge")
         );
+    }
+
+    #[test]
+    fn keeps_only_what_the_screens_use() {
+
+        let texts = SOURCES.map(|(name, _)| match name {
+            "manifest" => Some(json!({ "latest": { "release": "26.3" }, "versions": [{ "id": "26.3", "type": "release", "releaseTime": "2026-09-15", "url": "long" }] }).to_string()),
+            "notes" => Some(json!({ "entries": [{ "version": "26.3", "shortText": "New", "image": { "url": "/a.png", "title": "A" }, "body": "long" }] }).to_string()),
+            "quilt" => Some("broken".into()),
+            "fabric" => Some(json!([{ "version": "26.3" }]).to_string()),
+            _ => None,
+        });
+
+        let out = pack(&texts);
+
+        assert_eq!(out["manifest"], json!({ "latest": { "release": "26.3" }, "versions": [{ "id": "26.3", "type": "release", "releaseTime": "2026-09-15" }] }));
+        assert_eq!(out["notes"], json!({ "entries": [{ "version": "26.3", "shortText": "New", "image": { "url": "/a.png" } }] }));
+        assert_eq!(out["fabric"], json!([{ "version": "26.3" }]));
+        assert!(out["quilt"].is_null() && out["forge"].is_null());
+        assert!(pack(&SOURCES.map(|_| None))["manifest"].is_null());
     }
 
     #[test]

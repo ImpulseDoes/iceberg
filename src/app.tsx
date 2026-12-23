@@ -8,6 +8,7 @@ import { Hint } from "./hint"
 import { Home, type Slot } from "./home"
 import type { Install } from "./installed"
 import { Close, Gear, Mark, Maximize, Minimize } from "./icons"
+import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
 import { Profile } from "./profile"
 import { Settings } from "./settings"
 import { Versions } from "./versions"
@@ -42,7 +43,7 @@ function restore(): Saved | null {
 
 }
 
-const defaultLoader = (v: Version): Loader => v.loaders[1] ?? "Vanilla"
+const defaultLoader = (v: Version, wanted: Loader = "Fabric"): Loader => (v.loaders.includes(wanted) ? wanted : (v.loaders[1] ?? "Vanilla"))
 
 export function App() {
 
@@ -51,16 +52,69 @@ export function App() {
   const [error, setError] = useState<string>()
   const [saved, setSaved] = useState<Saved | null>(restore)
   const [toast, setToast] = useState({ text: "", on: false })
+  const [machine, setMachine] = useState<Machine>()
   const timer = useRef(0)
+  const prefs = machine?.values
 
   const load = useCallback(() => {
 
     setError(undefined)
-    invoke<Raw>("catalog").then(setRaw, (e) => setError(String(e)))
+
+    invoke<Raw>("catalog", { fresh: false })
+      .then((known) => {
+
+        setRaw(known)
+
+        return invoke<Raw | null>("catalog", { fresh: true })
+
+      })
+      .then((next) => next && setRaw(next))
+      .catch((e) => setError(String(e)))
 
   }, [])
 
   useEffect(load, [load])
+
+  const measure = useCallback(() => {
+
+    invoke<Machine>("settings").then(setMachine, (e) => notify(String(e)))
+
+  }, [])
+
+  useEffect(measure, [measure])
+
+  useEffect(() => {
+
+    if (!prefs) return
+
+    const root = document.documentElement
+
+    root.style.setProperty("--blur", BLUR[prefs.blur] ?? BLUR.Normal)
+    root.toggleAttribute("data-still", !prefs.motion)
+
+  }, [prefs])
+
+  const prefer = async (next: Partial<Prefs>) => {
+
+    if (!machine) return
+
+    const values = { ...machine.values, ...next }
+
+    setMachine({ ...machine, values })
+
+    try {
+
+      await invoke("save_settings", { values })
+
+    } catch (e) {
+
+      notify(String(e))
+
+    }
+
+    if (next.minecraft !== undefined) look()
+
+  }
 
   const versions = useMemo(() => (raw ? buildCatalog(raw).versions : []), [raw])
   const byId = useMemo(() => new Map(versions.map((v) => [v.id, v])), [versions])
@@ -95,7 +149,7 @@ export function App() {
 
       const pick = saved?.picks[family]
       const version = (pick && byId.get(pick.id)) ?? newest
-      const loader = pick && version.loaders.includes(pick.loader) ? pick.loader : defaultLoader(version)
+      const loader = pick && version.loaders.includes(pick.loader) ? pick.loader : defaultLoader(version, prefs?.loader)
       const versions = all.includes(version) ? all : [...all, version].sort((a, b) => +b.date - +a.date)
 
       return { id: version.id, loader, family, version, versions }
@@ -111,7 +165,7 @@ export function App() {
 
     return [...cards, slot(extra.family, extra, siblings)].sort((a, b) => +b.version.date - +a.version.date)
 
-  }, [saved, versions, byId])
+  }, [saved, versions, byId, prefs?.loader])
 
   const pick = shelf.find((c) => c.family === saved?.selected) ?? shelf[0]
 
@@ -143,7 +197,7 @@ export function App() {
   const choose = (v: Version) => {
 
     const { loader: wanted } = shelf.find((c) => c.family === v.family) ?? pick
-    const loader = v.loaders.includes(wanted) ? wanted : defaultLoader(v)
+    const loader = v.loaders.includes(wanted) ? wanted : defaultLoader(v, prefs?.loader)
 
     select(v.family, { id: v.id, loader })
     setPage("Home")
@@ -156,7 +210,7 @@ export function App() {
   const win = getCurrentWindow()
 
   return (
-    <>
+    <Preferences value={prefs}>
       <header data-tauri-drag-region>
         <div className="brand" data-tauri-drag-region>
           <Mark />
@@ -170,7 +224,7 @@ export function App() {
           ))}
         </nav>
         <div className="controls">
-          <button className="gear" aria-label="Settings" aria-current={page === "Settings" ? "page" : undefined} data-hint="Settings" data-hint-side="bottom" onClick={() => setPage("Settings")}>
+          <button className="gear" aria-label="Settings" aria-current={page === "Settings" ? "page" : undefined} data-hint="Settings" data-hint-side="bottom" onClick={() => (measure(), setPage("Settings"))}>
             <Gear />
           </button>
           <Profile />
@@ -188,7 +242,7 @@ export function App() {
 
       {pick && <Backdrop art={pick.version.art} deep={page !== "Home"} />}
       {page === "Settings" ? (
-        <Settings onRescan={look} onError={notify} />
+        machine && <Settings machine={machine} onChange={prefer} onReload={measure} onNotify={notify} />
       ) : pick ? (
         <>
           {page === "Home" && (
@@ -239,6 +293,6 @@ export function App() {
         {toast.text}
       </div>
       <Hint />
-    </>
+    </Preferences>
   )
 }

@@ -46,7 +46,7 @@ export function Prose({ text }: { text: string }) {
 
     const link = (e.target as Element).closest("a")
 
-    if (!link) return
+    if (!link || e.button === 2) return
 
     e.preventDefault()
 

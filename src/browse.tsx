@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Down, LoaderIcon, Search } from "./icons"
 import { Menu } from "./menu"
 import type { Hit, Kind } from "./modrinth"
-import { Project } from "./project"
 
 const TYPES: [Kind, string][] = [
   ["mod", "Mods"],
@@ -14,6 +13,15 @@ const TYPES: [Kind, string][] = [
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const PAGE = 20
 const MODDED = LOADERS.slice(1)
+const KEEP = 24
+
+type Found = {
+  hits: Hit[],
+  total: number,
+}
+
+const seen = new Map<string, Found>()
+const Project = lazy(() => import("./project").then((m) => ({ default: m.Project })))
 
 type Props = {
   version: Version,
@@ -28,7 +36,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
   const [type, setType] = useState<Kind>("mod")
   const [query, setQuery] = useState("")
   const [offset, setOffset] = useState(0)
-  const [data, setData] = useState<{ hits: Hit[], total: number }>()
+  const [data, setData] = useState<Found>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Hit>()
@@ -40,16 +48,27 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
 
     if (unsupported) return
 
+    const facets = [[`project_type:${type}`], [`versions:${version.id}`]]
+
+    if (type === "mod") facets.push([`categories:${loader.toLowerCase()}`])
+
+    const q = `${new URLSearchParams({ query, facets: JSON.stringify(facets), offset: `${offset}`, limit: `${PAGE}` })}`
+
+    const show = ({ hits, total }: Found) => {
+
+      setFailed(false)
+      setData((d) => ({ total, hits: offset && d ? [...d.hits, ...hits] : hits }))
+
+    }
+
+    const known = seen.get(q)
+
+    if (known) return show(known)
+
     const stop = new AbortController()
 
     const wait = setTimeout(
       async () => {
-
-        const facets = [[`project_type:${type}`], [`versions:${version.id}`]]
-
-        if (type === "mod") facets.push([`categories:${loader.toLowerCase()}`])
-
-        const q = new URLSearchParams({ query, facets: JSON.stringify(facets), offset: `${offset}`, limit: `${PAGE}` })
 
         try {
 
@@ -59,8 +78,11 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
 
           const j = await r.json()
 
-          setFailed(false)
-          setData((d) => ({ total: j.total_hits, hits: offset && d ? [...d.hits, ...j.hits] : j.hits }))
+          seen.set(q, { hits: j.hits, total: j.total_hits })
+
+          if (seen.size > KEEP) seen.delete(seen.keys().next().value!)
+
+          show(seen.get(q)!)
 
         } catch {
 
@@ -140,7 +162,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
           </>
         )}
       </div>
-      {open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} onClose={close} onNotify={onNotify} />}
+      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} onClose={close} onNotify={onNotify} />}</Suspense>
     </main>
   )
 }

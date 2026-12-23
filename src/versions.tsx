@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DROPS, groupFamilies, LOADERS, type Family, type Kind, type Version } from "./catalog"
-import { LoaderIcon, Mark, Search } from "./icons"
+import { groupFamilies, LOADERS, type Family, type Kind, type Version } from "./catalog"
+import { Chevron, LoaderIcon, Mark, Search } from "./icons"
 import { Installed, type Install } from "./installed"
 import { Menu } from "./menu"
 import { Rail } from "./rail"
+import { Tags } from "./tags"
 
 const KINDS: [Kind, string][] = [
   ["release", "Releases"],
@@ -29,26 +30,12 @@ function Row({ family, selected, onChoose }: { family: Family, selected: string,
   const art = (peek ?? family.versions[0]).art
 
   return (
-    <section className={family.versions.length > 8 ? "family wide" : "family"} data-year={family.versions[0].date.getFullYear()}>
+    <section className="family" data-year={family.versions[0].date.getFullYear()}>
       <div className="thumb">{art ? <img src={art.thumb} style={{ objectPosition: art.focus }} alt="" loading="lazy" /> : <Mark />}</div>
       <div>
         <h2>{family.name}</h2>
         <p>{peek ? `${peek.id}, ${day(peek.date)}` : (family.drop ?? day(family.versions[0].date))}</p>
-        <div className="chips" onPointerLeave={() => setPeek(undefined)}>
-          {family.versions.map((v) => (
-            <button
-              key={v.id}
-              aria-pressed={v.id === selected}
-              onPointerEnter={() => setPeek(v)}
-              onFocus={() => setPeek(v)}
-              onBlur={() => setPeek(undefined)}
-              onClick={() => onChoose(v)}
-            >
-              {v.id}
-              {v.kind === "release" && DROPS[v.id] && DROPS[v.id] !== family.drop && <small>{DROPS[v.id]}</small>}
-            </button>
-          ))}
-        </div>
+        <Tags family={family} selected={selected} onPeek={setPeek} onChoose={onChoose} />
       </div>
     </section>
   )
@@ -111,6 +98,9 @@ export function Versions({ versions, selected, onChoose, shelf }: Props) {
 
   }
 
+  const rows = useMemo(() => families.map((f) => <Row key={`${kind} ${f.name}`} family={f} selected={selected} onChoose={onChoose} />), [families, kind, selected, onChoose])
+  const tall = !query.trim() && loader === ANY
+  const dive = () => scroller.current?.querySelector(".family")?.scrollIntoView({ behavior: "smooth", block: "start" })
   const top = () => (drift(), scroller.current?.scrollTo({ top: 0 }))
 
   return (
@@ -132,10 +122,14 @@ export function Versions({ versions, selected, onChoose, shelf }: Props) {
       <div className="depth" ref={scroller} onScroll={sink} onWheel={drift} onKeyDown={drift} onPointerDown={drift}>
         {years.length > 1 && <Rail years={years} current={year} onJump={jump} />}
         <div className="water">
-          {installs.length > 0 && <Installed {...shelf} installs={installs} />}
-          {families.map((f) => (
-            <Row key={f.name} family={f} selected={selected} onChoose={onChoose} />
-          ))}
+          {installs.length > 0 && <Installed {...shelf} installs={installs} tall={tall} />}
+          {installs.length > 0 && tall && (
+            <button className="dive" onClick={dive}>
+              All versions
+              <Chevron />
+            </button>
+          )}
+          {rows}
           {!families.length && (
             <p className="empty">
               Nothing here matches.{" "}

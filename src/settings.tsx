@@ -1,29 +1,64 @@
 import { invoke } from "@tauri-apps/api/core"
 import { useEffect, useState } from "react"
+import { LOADERS } from "./catalog"
+import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
-
-type Values = {
-  memory: number,
-  window: string,
-  after: string,
-  minecraft: boolean,
-}
-
-type State = {
-  values: Values,
-  ram: number,
-  folder: string,
-}
+import { BLUR, type Machine, type Prefs } from "./prefs"
 
 type Props = {
-  onRescan: () => void,
-  onError: (text: string) => void,
+  machine: Machine,
+  onChange: (next: Partial<Prefs>) => void,
+  onReload: () => void,
+  onNotify: (text: string) => void,
 }
 
+const LEAST = 1024
+const SPARE = 2048
 const STEP = 512
 const WINDOWS = ["854 × 480", "1280 × 720", "1600 × 900", "1920 × 1080", "Fullscreen"]
 const AFTER = ["Keep Iceberg open", "Minimize Iceberg", "Close Iceberg"]
 const gb = (mb: number) => `${mb / 1024} GB`
+const size = (bytes: number) => (bytes < 1e6 ? `${Math.ceil(bytes / 1e3)} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
+
+function Memory({ value, ram, onChange }: { value: number, ram: number, onChange: (memory: number) => void }) {
+
+  const [draft, setDraft] = useState(value)
+  const most = Math.max(SPARE, ram - SPARE)
+
+  useEffect(() => setDraft(value), [value])
+
+  const commit = () => draft !== value && onChange(draft)
+
+  return (
+    <div className="memory">
+      <input
+        type="range"
+        aria-label="Memory"
+        aria-valuetext={gb(draft)}
+        min={LEAST}
+        max={most}
+        step={STEP}
+        value={draft}
+        style={{ "--fill": `${((draft - LEAST) / (most - LEAST)) * 100}%` } as React.CSSProperties}
+        onChange={(e) => setDraft(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+      <output>{gb(draft)}</output>
+    </div>
+  )
+}
+
+function Group({ name, children }: { name: string, children: React.ReactNode }) {
+
+  return (
+    <section>
+      <h2>{name}</h2>
+      <div>{children}</div>
+    </section>
+  )
+}
 
 function Line({ name, about, children }: { name: string, about: string, children: React.ReactNode }) {
 
@@ -38,82 +73,114 @@ function Line({ name, about, children }: { name: string, about: string, children
   )
 }
 
-export function Settings({ onRescan, onError }: Props) {
+function Switch({ label, on, onChange }: { label: string, on: boolean, onChange: (on: boolean) => void }) {
 
-  const [state, setState] = useState<State>()
+  return <button className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
 
-  useEffect(() => {
+}
 
-    invoke<State>("settings").then(setState, (e) => onError(String(e)))
+export function Settings({ machine, onChange, onReload, onNotify }: Props) {
 
-  }, [])
+  const { values, defaults, ram, folder, cache } = machine
+  const [args, setArgs] = useState(values.args)
+  const [sure, setSure] = useState(false)
+  const fail = (e: unknown) => onNotify(String(e))
 
-  if (!state) return <main className="settings" />
+  useEffect(() => setArgs(values.args), [values.args])
 
-  const { values, ram, folder } = state
-  const most = Math.max(2048, ram - 2048)
+  const chooseJava = () => invoke<string | null>("choose_java").then((java) => java && onChange({ java }), fail)
 
-  const edit = (next: Partial<Values>) => setState({ ...state, values: { ...values, ...next } })
-  const save = (next: Values) => invoke("save_settings", { values: next }).catch((e) => onError(String(e)))
+  const clear = () => invoke("clear_cache").then(() => {
 
-  const change = (next: Partial<Values>) => {
+    onReload()
+    onNotify("Cache cleared")
 
-    edit(next)
+  }, fail)
 
-    return save({ ...values, ...next })
+  const reset = () => {
+
+    if (!sure) return setSure(true)
+
+    setSure(false)
+    onChange(defaults)
+    onNotify("Settings are back to default")
 
   }
 
   return (
     <main className="settings">
-      <section>
-        <h2>Game</h2>
-        <div>
-          <Line name="Memory" about={`This PC has ${gb(ram)}.`}>
-            <div className="memory">
-              <input
-                type="range"
-                aria-label="Memory"
-                aria-valuetext={gb(values.memory)}
-                min={1024}
-                max={most}
-                step={STEP}
-                value={values.memory}
-                style={{ "--fill": `${((values.memory - 1024) / (most - 1024)) * 100}%` } as React.CSSProperties}
-                onChange={(e) => edit({ memory: Number(e.target.value) })}
-                onPointerUp={() => save(values)}
-                onKeyUp={() => save(values)}
-              />
-              <output>{gb(values.memory)}</output>
-            </div>
-          </Line>
-          <Line name="Window size" about="How big the game opens.">
-            <Menu label="Window size" value={values.window} options={WINDOWS} onChange={(window) => change({ window })} />
-          </Line>
-          <Line name="When the game starts" about="What happens to this window.">
-            <Menu label="When the game starts" value={values.after} options={AFTER} onChange={(after) => change({ after })} />
-          </Line>
-        </div>
-      </section>
-      <section>
-        <h2>Files</h2>
-        <div>
-          <Line name="Iceberg folder" about={folder}>
-            <button className="secondary" onClick={() => invoke("open_folder").catch((e) => onError(String(e)))}>
-              Open folder
+      <Group name="Game">
+        <Line name="Window size" about="How big the game opens.">
+          <Menu label="Window size" value={values.window} options={WINDOWS} onChange={(window) => onChange({ window })} />
+        </Line>
+        <Line name="When the game starts" about="What happens to this window.">
+          <Menu label="When the game starts" value={values.after} options={AFTER} onChange={(after) => onChange({ after })} />
+        </Line>
+      </Group>
+      <Group name="Java">
+        <Line name="Memory" about={`This PC has ${gb(ram)}.`}>
+          <Memory value={values.memory} ram={ram} onChange={(memory) => onChange({ memory })} />
+        </Line>
+        <Line name="Java program" about={values.java || "Automatic, matched to the game version."}>
+          <div className="pair">
+            {values.java && (
+              <button className="secondary" onClick={() => onChange({ java: "" })}>
+                Automatic
+              </button>
+            )}
+            <button className="secondary" onClick={chooseJava}>
+              Choose
             </button>
-          </Line>
-          <Line name="Official launcher" about="Also show the versions installed in .minecraft.">
-            <button
-              className="switch"
-              role="switch"
-              aria-checked={values.minecraft}
-              aria-label="Show versions from the official launcher"
-              onClick={() => change({ minecraft: !values.minecraft }).then(onRescan)}
-            />
-          </Line>
-        </div>
-      </section>
+          </div>
+        </Line>
+        <Line name="Extra arguments" about="Passed to Java as they are.">
+          <input
+            aria-label="Extra arguments"
+            value={args}
+            placeholder="None"
+            spellCheck={false}
+            onChange={(e) => setArgs(e.target.value)}
+            onBlur={() => args.trim() !== values.args && onChange({ args: args.trim() })}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          />
+        </Line>
+      </Group>
+      <Group name="Versions">
+        <Line name="Preferred loader" about="Used until you pick another one for a version.">
+          <Menu label="Preferred loader" value={values.loader} options={LOADERS} onChange={(loader) => onChange({ loader })} glyph={(l) => <LoaderIcon name={l} />} />
+        </Line>
+        <Line name="Beta mods" about="Used when a mod has no full release yet.">
+          <Switch label="Beta mods" on={values.betas} onChange={(betas) => onChange({ betas })} />
+        </Line>
+        <Line name="Official launcher" about="Also show the versions installed in .minecraft.">
+          <Switch label="Show versions from the official launcher" on={values.minecraft} onChange={(minecraft) => onChange({ minecraft })} />
+        </Line>
+      </Group>
+      <Group name="Appearance">
+        <Line name="Background blur" about="On every page except Home.">
+          <Menu label="Background blur" value={values.blur} options={Object.keys(BLUR) as Prefs["blur"][]} onChange={(blur) => onChange({ blur })} />
+        </Line>
+        <Line name="Animations" about="Turn off for an interface that never moves.">
+          <Switch label="Animations" on={values.motion} onChange={(motion) => onChange({ motion })} />
+        </Line>
+      </Group>
+      <Group name="Storage">
+        <Line name="Iceberg folder" about={folder}>
+          <button className="secondary" onClick={() => invoke("open_folder").catch(fail)}>
+            Open folder
+          </button>
+        </Line>
+        <Line name="Cache" about={cache ? `Version lists, ${size(cache)}. They download again on the next start.` : "Empty."}>
+          <button className="secondary" disabled={!cache} onClick={clear}>
+            Clear
+          </button>
+        </Line>
+        <Line name="Default settings" about="Your account and instances stay.">
+          <button className="secondary" onClick={reset} onBlur={() => setSure(false)}>
+            {sure ? "Yes, reset" : "Reset"}
+          </button>
+        </Line>
+      </Group>
     </main>
   )
 }
