@@ -67,7 +67,7 @@ fn unused(roots: &Roots, ready: &Game, java: &str) -> Result<(), String> {
 
     let keep: HashSet<PathBuf> = keep.into_iter().map(|p| p.components().collect()).collect();
 
-    for folder in ["libraries", "assets/objects", "assets/indexes", "runtime"] {
+    for folder in ["libraries", "bundled", "assets/objects", "assets/indexes", "runtime"] {
         tidy(&root.join(folder).components().collect::<PathBuf>(), &keep);
     }
 

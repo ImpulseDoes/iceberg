@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Adder } from "./adder"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Arrow, Check, Close, External, LoaderIcon, Plus } from "./icons"
-import { best, get, getBuilds, sides, spans, type Build, type Hit, type Kind, type Project as Full } from "./modrinth"
+import { best, bundles, get, getBuilds, sides, spans, type Build, type Hit, type Kind, type Project as Full } from "./modrinth"
 import { usePrefs } from "./prefs"
 import { Prose } from "./prose"
 
@@ -13,6 +13,8 @@ type Props = {
   version: Version,
   versions: Version[],
   loader: Loader,
+  installed: boolean,
+  onChange: () => void,
   onClose: () => void,
   onNotify: (text: string) => void,
 }
@@ -22,7 +24,7 @@ const count = new Intl.NumberFormat("en", { notation: "compact", maximumFraction
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 const proper = (l: string) => (l === "optifine" ? "OptiFine" : LOADERS.find((x) => x.toLowerCase() === l) ?? l[0].toUpperCase() + l.slice(1))
 
-export function Project({ hit, kind, version, versions, loader, onClose, onNotify }: Props) {
+export function Project({ hit, kind, version, versions, loader, installed, onChange, onClose, onNotify }: Props) {
 
   const [data, setData] = useState<{ full: Full, builds: Build[] }>()
   const [failed, setFailed] = useState(false)
@@ -66,6 +68,8 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
   const betas = usePrefs()?.betas ?? true
   const builds = data?.builds.filter((b) => betas || b.version_type === "release") ?? []
   const match = best(builds, kind, target)
+  const comes = bundles(hit.project_id, target)
+  const good = comes || installed || !!match
   const beta = data && !match && best(data.builds, kind, target)
   const full = data?.full
   const side = full && kind === "mod" && sides(full)
@@ -95,7 +99,7 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
             <Arrow />
             {adding.length === 1 ? `Add ${adding[0].version_number}` : "Add to an instance"}
           </button>
-          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={adding} versions={versions} target={target} onNotify={onNotify} />
+          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={adding} versions={versions} target={target} onChange={onChange} onNotify={onNotify} />
         </>
       ) : (
         <>
@@ -129,9 +133,9 @@ export function Project({ hit, kind, version, versions, loader, onClose, onNotif
                 <p className="lead">{hit.description}</p>
                 <dl>
                   <dt>Your pick</dt>
-                  <dd className={match ? "good" : "bad"}>
-                    {match && <Check />}
-                    {match ? "Works on" : beta ? "Only a beta for" : "No version for"} {version.id} {loader}
+                  <dd className={good ? "good" : "bad"}>
+                    {good && <Check />}
+                    {comes ? "Bundled with" : installed ? "Installed in" : match ? "Works on" : beta ? "Only a beta for" : "No version for"} {version.id} {loader}
                   </dd>
                   {loaders.length > 0 && (
                     <>

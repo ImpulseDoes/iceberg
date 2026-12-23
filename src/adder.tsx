@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { LOADERS, type Version } from "./catalog"
 import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
-import { best, fits, gather, type Build, type Instance, type Kind, type Target } from "./modrinth"
+import { best, bundles, fits, gather, type Build, type Instance, type Kind, type Target } from "./modrinth"
 
 type Props = {
   project: string,
@@ -12,12 +12,13 @@ type Props = {
   builds: Build[],
   versions: Version[],
   target: Target,
+  onChange: () => void,
   onNotify: (text: string) => void,
 }
 
 const NEEDS = { mod: "No version for this", resourcepack: "No version for this", shader: "Needs a mod loader" }
 
-export function Adder({ project, title, kind, builds, versions, target, onNotify }: Props) {
+export function Adder({ project, title, kind, builds, versions, target, onChange, onNotify }: Props) {
 
   const [instances, setInstances] = useState<Instance[]>()
   const [busy, setBusy] = useState<string>()
@@ -31,10 +32,11 @@ export function Adder({ project, title, kind, builds, versions, target, onNotify
 
   }, [])
 
+  const open = (to: Target) => !!best(builds, kind, to) && !bundles(project, to)
   const known = new Set(builds.flatMap((b) => b.game_versions))
-  const games = versions.filter((v) => known.has(v.id) && (v.kind === "release" || v.id === target.game) && v.loaders.some((loader) => best(builds, kind, { game: v.id, loader })))
+  const games = versions.filter((v) => known.has(v.id) && (v.kind === "release" || v.id === target.game) && v.loaders.some((loader) => open({ game: v.id, loader })))
   const game = games.find((v) => v.id === wanted.game) ?? games[0]
-  const loaders = game ? LOADERS.filter((loader) => game.loaders.includes(loader) && best(builds, kind, { game: game.id, loader })) : []
+  const loaders = game ? LOADERS.filter((loader) => game.loaders.includes(loader) && open({ game: game.id, loader })) : []
   const loader = loaders.includes(wanted.loader) ? wanted.loader : loaders[0]
   const fresh = game && `${game.id}${loader === "Vanilla" ? "" : ` ${loader}`}`
 
@@ -54,6 +56,7 @@ export function Adder({ project, title, kind, builds, versions, target, onNotify
     }
 
     await invoke<Instance[]>("instances").then(setInstances, () => { })
+    onChange()
     setBusy(undefined)
 
   }
@@ -92,7 +95,8 @@ export function Adder({ project, title, kind, builds, versions, target, onNotify
 
     const has = i.content.find((c) => c.project === project)
     const build = best(builds, kind, i)
-    const swap = has && build && builds.length === 1 && has.version !== build.id
+    const comes = bundles(project, i)
+    const swap = has && !comes && build && builds.length === 1 && has.version !== build.id
 
     return (
       <li key={i.id}>
@@ -106,8 +110,8 @@ export function Adder({ project, title, kind, builds, versions, target, onNotify
             {busy === i.id ? "Removing" : "Remove"}
           </button>
         ) : (
-          <button className="primary" disabled={!!busy || !build} onClick={() => work(i.id, () => fill(i))}>
-            {busy === i.id ? "Adding" : swap ? "Switch" : "Add"}
+          <button className="primary" disabled={!!busy || !build || comes} onClick={() => work(i.id, () => fill(i))}>
+            {busy === i.id ? "Adding" : comes ? "Bundled" : swap ? "Switch" : "Add"}
           </button>
         )}
       </li>
@@ -115,7 +119,7 @@ export function Adder({ project, title, kind, builds, versions, target, onNotify
 
   }
 
-  const order = (i: Instance) => (builds.some((b) => fits(b, kind, i)) ? 0 : 1)
+  const order = (i: Instance) => (bundles(project, i) || !builds.some((b) => fits(b, kind, i)) ? 1 : 0)
 
   return (
     <>

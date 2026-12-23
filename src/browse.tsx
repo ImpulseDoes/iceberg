@@ -1,8 +1,9 @@
+import { invoke } from "@tauri-apps/api/core"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Down, LoaderIcon, Search } from "./icons"
 import { Menu } from "./menu"
-import { platform, type Hit, type Kind } from "./modrinth"
+import { bundles, chosen, platform, type Hit, type Instance, type Kind } from "./modrinth"
 
 const TYPES: [Kind, string][] = [
   ["mod", "Mods"],
@@ -40,9 +41,29 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Hit>()
+  const [instances, setInstances] = useState<Instance[]>([])
   const close = useCallback(() => setOpen(undefined), [])
   const loader = picked === "Vanilla" && type !== "resourcepack" ? (version.loaders[1] ?? picked) : picked
   const unsupported = type === "mod" && loader === "Vanilla"
+  const target = { game: version.id, loader }
+  const own = new Set(chosen(instances, target)?.content.map((c) => c.project))
+
+  const badge = (project: string) => (bundles(project, target) ? "Bundled" : own.has(project) && "Installed")
+
+  const look = useCallback(() => {
+
+    invoke<Instance[]>("instances").then(setInstances, () => { })
+
+  }, [])
+
+  useEffect(() => {
+
+    look()
+    addEventListener("focus", look)
+
+    return () => removeEventListener("focus", look)
+
+  }, [look])
 
   useEffect(() => {
 
@@ -143,7 +164,10 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
                   <button aria-pressed={h.project_id === open?.project_id} onClick={() => setOpen(h)}>
                     {h.icon_url ? <img src={h.icon_url} alt="" loading="lazy" /> : <i />}
                     <span>
-                      <b>{h.title}</b>
+                      <b>
+                        {h.title}
+                        {badge(h.project_id) && <mark>{badge(h.project_id)}</mark>}
+                      </b>
                       <small>{h.description}</small>
                     </span>
                     <em>
@@ -162,7 +186,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
           </>
         )}
       </div>
-      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} onClose={close} onNotify={onNotify} />}</Suspense>
+      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} installed={own.has(open.project_id)} onChange={look} onClose={close} onNotify={onNotify} />}</Suspense>
     </main>
   )
 }

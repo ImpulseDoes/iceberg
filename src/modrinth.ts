@@ -1,7 +1,9 @@
+import bundled from "./bundled.json"
 import type { Loader, Version } from "./catalog"
 
 const API = "https://api.modrinth.com/v2"
 const IRIS = { project_id: "YL57xq9U", version_id: null, dependency_type: "required" }
+const BUNDLED: Record<string, { project: string }[] | undefined> = bundled
 
 export type Kind = "mod" | "resourcepack" | "shader"
 
@@ -82,6 +84,17 @@ export const getBuilds = (project: string, signal?: AbortSignal) => get<Build[]>
 export const platform = (loader: Loader) => (loader === "Iceberg" ? "fabric" : loader.toLowerCase())
 const accepted = (loader: Loader) => (loader === "Quilt" ? ["quilt", "fabric"] : [platform(loader)])
 
+export const bundles = (project: string, { game, loader }: Target) => loader === "Iceberg" && !!BUNDLED[game]?.some((b) => b.project === project)
+
+export function chosen(instances: Instance[], { game, loader }: Target) {
+
+  const id = `${game} ${loader}`.toLowerCase().replace(/[^a-z0-9.]+/g, "-")
+  const fitting = instances.filter((i) => i.game === game && i.loader === loader)
+
+  return fitting.find((i) => i.id === id) ?? fitting[0]
+
+}
+
 export function fits(build: Build, kind: Kind, { game, loader }: Target) {
 
   if (!build.game_versions.includes(game)) return false
@@ -116,7 +129,7 @@ export async function gather(build: Build, title: string, kind: Kind, instance: 
       const pinned = need.version_id ? await get<Build>(`/version/${need.version_id}`).catch(() => undefined) : undefined
       const project = need.project_id ?? pinned?.project_id
 
-      if (!project || chosen.has(project) || present.has(project)) continue
+      if (!project || chosen.has(project) || present.has(project) || bundles(project, instance)) continue
 
       const found = pinned && fits(pinned, "mod", instance) ? pinned : best(await getBuilds(project), "mod", instance)
 

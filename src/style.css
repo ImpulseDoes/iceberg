@@ -1514,6 +1514,16 @@ nav button[aria-current]::after {
   text-overflow: ellipsis;
 }
 
+.results mark {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgb(181 226 251 / 0.16);
+  color: var(--ice);
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .results li small {
   color: var(--soft);
   line-height: 1.4;

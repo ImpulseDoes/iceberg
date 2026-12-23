@@ -27,7 +27,9 @@ const ASSETS: &str = "https://resources.download.minecraft.net";
 const SYSTEM: &str = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "osx" } else { "linux" };
 const FOREIGN: [&str; 2] = if cfg!(target_arch = "aarch64") { [":natives-windows", ":natives-windows-x86"] } else { [":natives-windows-arm64", ":natives-windows-x86"] };
 const TOOLS: [&str; 2] = ["lib/ct.sym", "lib/jvm.lib"];
+const ENV: &str = if cfg!(debug_assertions) { "dev" } else { "release" };
 const KEY: &str = "4ca2f26d8207457289b420ad8d180cb0";
+const BUNDLED: &str = include_str!("../../src/bundled.json");
 const PATIENCE: Duration = Duration::from_secs(90);
 
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -53,6 +55,7 @@ pub struct Game {
     pub assets: String,
     java: PathBuf,
     classpath: Vec<PathBuf>,
+    mods: Vec<PathBuf>,
     pub files: Vec<File>,
 }
 
@@ -276,6 +279,14 @@ fn objects(root: &Path, index: &Value) -> Result<Vec<File>, String> {
     Ok(files)
 }
 
+fn bundled(root: &Path, game: &str) -> Result<Vec<File>, String> {
+
+    let all: Value = serde_json::from_str(BUNDLED).map_err(|e| format!("The list of bundled mods is damaged: {e}"))?;
+    let folder = root.join("bundled");
+
+    all[game].as_array().into_iter().flatten().map(|m| File::new(m, inside(&folder, m["file"].as_str().unwrap_or_default())?)).collect()
+}
+
 pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
 
     let Roots { ours: root, theirs } = roots;
@@ -300,6 +311,10 @@ pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
 
     let classpath = files.iter().map(|f| f.path.clone()).collect();
 
+    let bundled = bundled(root, game)?;
+    let mods = bundled.iter().map(|f| f.path.clone()).collect();
+
+    files.extend(bundled);
     files.extend(objects(root, &index)?);
 
     let java = if java.is_empty() {
@@ -313,7 +328,7 @@ pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
         java.into()
     };
 
-    Ok(Game { id, vanilla, profile, assets, java, classpath, files })
+    Ok(Game { id, vanilla, profile, assets, java, classpath, mods, files })
 }
 
 #[cfg(windows)]
@@ -366,6 +381,7 @@ fn pass(time: u128) -> String {
 fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings: &Settings) -> Vec<String> {
 
     let path = |p: &Path| p.to_string_lossy().into_owned();
+    let paths = |all: &[PathBuf]| all.iter().map(|p| path(p)).collect::<Vec<_>>().join(if cfg!(windows) { ";" } else { ":" });
     let size = settings.window.split_once(" × ").filter(|(w, h)| [w, h].iter().all(|n| n.parse::<u32>().is_ok()));
     let (width, height) = size.unwrap_or_default();
     let features: &[&str] = if size.is_some() { &["has_custom_resolution"] } else { &[] };
@@ -384,7 +400,7 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
         ("natives_directory", path(&root.join("versions").join(&game.id).join("natives"))),
         ("launcher_name", "iceberg".into()),
         ("launcher_version", env!("CARGO_PKG_VERSION").into()),
-        ("classpath", game.classpath.iter().map(|p| path(p)).collect::<Vec<_>>().join(if cfg!(windows) { ";" } else { ":" })),
+        ("classpath", paths(&game.classpath)),
         ("resolution_width", width.into()),
         ("resolution_height", height.into()),
     ]);
@@ -393,6 +409,12 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
 
     out.extend(words(&settings.args));
     out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
+    out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
+
+    if !game.mods.is_empty() {
+        out.push(format!("-Dfabric.addMods={}", paths(&game.mods)));
+    }
+
     out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["jvm"], features, &values)));
     out.push(game.profile["mainClass"].as_str().unwrap_or_default().into());
     out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["game"], features, &values)));
@@ -576,6 +598,19 @@ mod tests {
         assert_eq!(files[0].url, "https://maven.fabricmc.net/org/ow2/asm/asm/9.10/asm-9.10.jar");
         assert_eq!((files[0].size, files[2].path.clone()), (Some(5), PathBuf::from("libs").join("natives.jar")));
         assert!(libraries(Path::new("libs"), &json!({ "libraries": [{ "name": "a:../../b:1" }] }), &Value::Null).is_err());
+    }
+
+    #[test]
+    fn bundles_mods_only_where_they_fit() {
+
+        let files = bundled(Path::new("root"), "1.21.11").unwrap();
+
+        assert!(!files.is_empty() && bundled(Path::new("root"), "1.20").unwrap().is_empty());
+
+        for file in files {
+            assert!(file.url.starts_with("https://cdn.modrinth.com/") && file.sha1.is_some_and(|s| s.len() == 40) && file.size.is_some());
+            assert!(file.path.starts_with("root/bundled") && file.path.extension().is_some_and(|e| e == "jar"));
+        }
     }
 
     #[test]
