@@ -5,7 +5,7 @@
   <img src="assets/logo/iceberg-logo.svg" alt="Iceberg" height="96">
 </picture>
 
-**A clean Minecraft launcher & client for Windows & Linux**
+**A clean Minecraft launcher & client for Windows and later Linux**
 
 All Minecraft versions, major mod loaders and Modrinth in one place
 
