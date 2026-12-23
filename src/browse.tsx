@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Down, LoaderIcon, Search } from "./icons"
 import { Menu } from "./menu"
-import type { Hit, Kind } from "./modrinth"
+import { platform, type Hit, type Kind } from "./modrinth"
 
 const TYPES: [Kind, string][] = [
   ["mod", "Mods"],
@@ -50,7 +50,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
 
     const facets = [[`project_type:${type}`], [`versions:${version.id}`]]
 
-    if (type === "mod") facets.push([`categories:${loader.toLowerCase()}`])
+    if (type === "mod") facets.push([`categories:${platform(loader)}`])
 
     const q = `${new URLSearchParams({ query, facets: JSON.stringify(facets), offset: `${offset}`, limit: `${PAGE}` })}`
 

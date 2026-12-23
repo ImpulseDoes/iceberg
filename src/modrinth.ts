@@ -79,7 +79,8 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 export const getBuilds = (project: string, signal?: AbortSignal) => get<Build[]>(`/project/${project}/version?include_changelog=false`, signal)
 
-const accepted = (loader: Loader) => (loader === "Quilt" ? ["quilt", "fabric"] : [loader.toLowerCase()])
+export const platform = (loader: Loader) => (loader === "Iceberg" ? "fabric" : loader.toLowerCase())
+const accepted = (loader: Loader) => (loader === "Quilt" ? ["quilt", "fabric"] : [platform(loader)])
 
 export function fits(build: Build, kind: Kind, { game, loader }: Target) {
 
@@ -92,7 +93,7 @@ export function fits(build: Build, kind: Kind, { game, loader }: Target) {
 export function best(builds: Build[], kind: Kind, target: Target) {
 
   const all = builds.filter((b) => fits(b, kind, target))
-  const native = kind === "mod" ? all.filter((b) => b.loaders.includes(target.loader.toLowerCase())) : all
+  const native = kind === "mod" ? all.filter((b) => b.loaders.includes(platform(target.loader))) : all
   const pool = native.length ? native : all
 
   return pool.find((b) => b.version_type === "release") ?? pool[0]

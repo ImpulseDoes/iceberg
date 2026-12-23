@@ -40,8 +40,10 @@ export const DROPS: Record<string, string> = {
 }
 
 export type Kind = "release" | "snapshot" | "old_beta" | "old_alpha"
-export type Loader = "Vanilla" | "Fabric" | "Quilt" | "NeoForge" | "Forge"
-export const LOADERS: Loader[] = ["Vanilla", "Fabric", "Quilt", "NeoForge", "Forge"]
+export type Loader = "Vanilla" | "Fabric" | "Quilt" | "NeoForge" | "Forge" | "Iceberg"
+export const LOADERS: Loader[] = ["Vanilla", "Fabric", "Quilt", "NeoForge", "Forge", "Iceberg"]
+
+const ICE = ["1.21.11"]
 
 export type Art = {
   url: string,
@@ -118,6 +120,7 @@ export function buildCatalog(raw: Raw) {
     if (quilt.has(v.id)) loaders.push("Quilt")
     if (neo.has(v.id)) loaders.push("NeoForge")
     if (forge.has(v.id)) loaders.push("Forge")
+    if (ICE.includes(v.id)) loaders.push("Iceberg")
 
     const out: Version = { ...v, family: "", loaders }
 

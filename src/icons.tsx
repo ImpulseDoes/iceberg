@@ -15,8 +15,8 @@ export const Check = () => <Svg d="M3.5 9.5l3.5 3.5 7.5-8" size={16} />
 export const Search = () => <Svg d="M12 12l3.5 3.5M7.8 13a5.2 5.2 0 1 0 0-10.4 5.2 5.2 0 0 0 0 10.4z" />
 export const External = () => <Svg d="M7 4.5H4v9.5h9.5v-3M9.5 4h4.5v4.5M14 4L8 10" size={16} />
 
-export const Mark = () => (
-  <svg viewBox="96 27 320 489" className="mark" fill="none" strokeWidth="26" strokeMiterlimit="8" aria-hidden>
+export const Mark = ({ className = "mark", weight = 26 }: { className?: string, weight?: number }) => (
+  <svg viewBox="96 27 320 489" className={className} fill="none" strokeWidth={weight} strokeMiterlimit="8" aria-hidden>
     <path className="tip" d="M126.4 191L232.92 52.52L302.52 143L325.6 113L385.6 191Z" />
     <path className="body" d="M118.15 237L143.31 311L177.31 292.3L212.67 396.3L242.67 379.8L273.81 471.37L319.73 336.3L353.73 355L393.85 237Z" />
   </svg>
@@ -52,6 +52,7 @@ export function LoaderIcon({ name }: { name: string }) {
   const logo = LOGOS[`./assets/loaders/${name.toLowerCase()}.webp`]
 
   if (logo) return <img className="loader" src={logo} alt="" />
+  if (name === "Iceberg") return <Mark className="loader" weight={40} />
 
   return (
     <svg className="loader" width="20" height="20" viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden>

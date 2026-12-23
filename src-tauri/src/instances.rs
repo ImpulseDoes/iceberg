@@ -10,6 +10,7 @@ use std::{
 };
 
 const CDN: &str = "https://cdn.modrinth.com/";
+const ICE: &[u8] = include_bytes!("../../src/vendor/ice/ice.jar");
 const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
 
 static GATE: Mutex<()> = Mutex::new(());
@@ -127,6 +128,13 @@ fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance,
                 let instance = Instance { id, name: name.into(), game: game.into(), loader: loader.into(), content: Vec::new() };
 
                 write(root, &instance)?;
+
+                if loader == "Iceberg" {
+
+                    let mods = root.join(&instance.id).join("mods");
+
+                    fs::create_dir_all(&mods).and_then(|_| fs::write(mods.join("ice.jar"), ICE)).map_err(|e| format!("Could not add Ice: {e}"))?;
+                }
 
                 return Ok(instance);
             }
@@ -366,6 +374,20 @@ mod tests {
 
         assert_eq!(remove(&root, "my-pack", "a").unwrap().content.len(), 1);
         assert_eq!(fs::read_dir(&mods).unwrap().count(), 1);
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn puts_ice_only_in_iceberg() {
+
+        let root = root("ice");
+
+        create(&root, "ours", "1.21.11", "Iceberg").unwrap();
+        create(&root, "plain", "1.21.11", "Fabric").unwrap();
+
+        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
+        assert!(ICE.starts_with(b"PK") && !root.join("plain/mods").exists());
 
         fs::remove_dir_all(root).unwrap();
     }
