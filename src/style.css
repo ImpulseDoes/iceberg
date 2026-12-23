@@ -1826,6 +1826,7 @@ nav button[aria-current]::after {
 
 .gallery figcaption {
   margin-top: 6px;
+  text-align: center;
   font-size: 14px;
   color: var(--soft);
 }
