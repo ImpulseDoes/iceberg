@@ -431,6 +431,21 @@ nav button[aria-current]::after {
   outline: none;
 }
 
+.menu [role="menu"] button:disabled {
+  color: rgb(241 248 253 / 0.6);
+  background: none;
+  cursor: default;
+}
+
+.menu button:disabled .loader {
+  opacity: 0.45;
+}
+
+.menu [role="menu"] small {
+  margin-left: auto;
+  padding-left: 14px;
+}
+
 .menu [aria-checked="true"] {
   color: var(--ice);
 }

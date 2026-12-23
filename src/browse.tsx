@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import type { Loader, Version } from "./catalog"
+import { LOADERS, type Loader, type Version } from "./catalog"
 import { Down, LoaderIcon, Search } from "./icons"
 import { Menu } from "./menu"
 import type { Hit, Kind } from "./modrinth"
@@ -13,6 +13,7 @@ const TYPES: [Kind, string][] = [
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const PAGE = 20
+const MODDED = LOADERS.slice(1)
 
 type Props = {
   version: Version,
@@ -22,7 +23,7 @@ type Props = {
   onNotify: (text: string) => void,
 }
 
-export function Browse({ version, versions, loader, onLoader, onNotify }: Props) {
+export function Browse({ version, versions, loader: picked, onLoader, onNotify }: Props) {
 
   const [type, setType] = useState<Kind>("mod")
   const [query, setQuery] = useState("")
@@ -32,11 +33,12 @@ export function Browse({ version, versions, loader, onLoader, onNotify }: Props)
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Hit>()
   const close = useCallback(() => setOpen(undefined), [])
-  const needsLoader = type === "mod" && loader === "Vanilla"
+  const loader = picked === "Vanilla" && type !== "resourcepack" ? (version.loaders[1] ?? picked) : picked
+  const unsupported = type === "mod" && loader === "Vanilla"
 
   useEffect(() => {
 
-    if (needsLoader) return
+    if (unsupported) return
 
     const stop = new AbortController()
 
@@ -77,7 +79,7 @@ export function Browse({ version, versions, loader, onLoader, onNotify }: Props)
 
     }
 
-  }, [type, query, offset, version.id, loader, needsLoader, attempt])
+  }, [type, query, offset, version.id, loader, unsupported, attempt])
 
   const reset = () => {
 
@@ -100,13 +102,11 @@ export function Browse({ version, versions, loader, onLoader, onNotify }: Props)
           <Search />
           <input value={query} onChange={(e) => (setQuery(e.target.value), setOffset(0))} placeholder={`Search Modrinth for ${version.id}`} spellCheck={false} />
         </label>
-        {type === "mod" && <Menu label="Mod loader" value={loader} options={version.loaders} onChange={(l) => (onLoader(l), reset())} glyph={(l) => <LoaderIcon name={l} />} />}
+        {type === "mod" && !unsupported && <Menu label="Mod loader" value={loader} options={MODDED} usable={version.loaders} note={`not on ${version.id}`} onChange={(l) => (onLoader(l), reset())} glyph={(l) => <LoaderIcon name={l} />} />}
       </div>
       <div className="results">
-        {needsLoader ? (
-          <p className="empty">
-            {version.loaders.length > 1 ? "Mods need a loader. Pick one in the top right." : `No mod loader supports ${version.id}.`}
-          </p>
+        {unsupported ? (
+          <p className="empty">No mod loader supports {version.id}.</p>
         ) : failed ? (
           <p className="empty">
             Couldn't reach Modrinth. <button onClick={() => (setFailed(false), setAttempt(attempt + 1))}>Try again</button>

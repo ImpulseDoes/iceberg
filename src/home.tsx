@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import type { Pick } from "./app"
-import type { Loader, Version } from "./catalog"
+import { LOADERS, type Loader, type Version } from "./catalog"
 import { useGlide } from "./glide"
 import { Block, Blocks, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
@@ -70,7 +70,7 @@ export function Home({ shelf, pick, total, onSelect, onVersion, onLoader, onAll,
           <button className="primary" onClick={onLaunch}>
             Launch
           </button>
-          <Menu label="Mod loader" value={pick.loader} options={version.loaders} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />
+          <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />
         </div>
       </section>
       <section className="shelf">

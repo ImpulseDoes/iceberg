@@ -5,12 +5,14 @@ type Props<T extends string> = {
   label: string,
   value: T,
   options: T[],
+  usable?: T[],
+  note?: string,
   onChange: (v: T) => void,
   icon?: React.ReactNode,
   glyph?: (v: T) => React.ReactNode,
 }
 
-export function Menu<T extends string>({ label, value, options, onChange, icon, glyph }: Props<T>) {
+export function Menu<T extends string>({ label, value, options, usable = options, note, onChange, icon, glyph }: Props<T>) {
 
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -44,7 +46,7 @@ export function Menu<T extends string>({ label, value, options, onChange, icon, 
 
       e.preventDefault()
 
-      const items = [...root.current!.querySelectorAll<HTMLElement>("[role=menuitemradio]")]
+      const items = [...root.current!.querySelectorAll<HTMLElement>("[role=menuitemradio]:enabled")]
       const step = e.key === "ArrowDown" ? 1 : -1
 
       items[(items.indexOf(document.activeElement as HTMLElement) + step + items.length) % items.length].focus()
@@ -72,6 +74,7 @@ export function Menu<T extends string>({ label, value, options, onChange, icon, 
               type="button"
               role="menuitemradio"
               aria-checked={o === value}
+              disabled={!usable.includes(o)}
               onClick={() => {
 
                 onChange(o)
@@ -81,6 +84,7 @@ export function Menu<T extends string>({ label, value, options, onChange, icon, 
             >
               {glyph?.(o)}
               {o}
+              {!usable.includes(o) && <small>{note}</small>}
               {o === value && <Check />}
             </button>
           ))}
