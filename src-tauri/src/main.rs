@@ -169,7 +169,13 @@ fn identify(profile: &str) -> Option<Value> {
 }
 
 fn main() {
-    tauri::Builder::default()
+
+    let builder = tauri::Builder::default();
+
+    #[cfg(not(debug_assertions))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| tray::front(app)));
+
+    builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(account::Turn::default())

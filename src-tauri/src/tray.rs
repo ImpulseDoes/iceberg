@@ -29,6 +29,17 @@ pub fn show(app: &AppHandle) {
     }
 }
 
+#[cfg(not(debug_assertions))]
+pub fn front(app: &AppHandle) {
+
+    show(app);
+
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
 fn create(app: &AppHandle) -> tauri::Result<()> {
 
     let menu = MenuBuilder::new(app).text("open", "Open Iceberg").text("quit", "Quit Iceberg").build()?;
