@@ -202,7 +202,7 @@ nav button[aria-current]::after {
 }
 
 .controls .side,
-.profile .side {
+.self .side {
   color: #6a9bc4;
   transition: color 0.15s;
 }
@@ -210,18 +210,18 @@ nav button[aria-current]::after {
 .controls .gear:hover,
 .controls .gear[aria-current],
 .controls .who:hover,
-.controls .who[aria-expanded="true"] {
+.controls .who[aria-current] {
   color: #fff;
 }
 
 .controls>button:hover .side,
 .controls .gear[aria-current] .side,
-.controls .who[aria-expanded="true"] .side {
+.controls .who[aria-current] .side {
   color: #8fc0e4;
 }
 
 .controls .gear[aria-current]::before,
-.controls .who[aria-expanded="true"]::before {
+.controls .who[aria-current]::before {
   background: rgb(255 255 255 / 0.16);
 }
 
@@ -248,72 +248,58 @@ nav button[aria-current]::after {
   image-rendering: pixelated;
 }
 
-.profile {
-  position: fixed;
-  inset: 60px 164px auto auto;
-  width: 320px;
-  margin: 0;
-  padding: 16px;
-  border: 0;
-  border-radius: 12px;
-  color: var(--text);
-  background: #10294d;
-  box-shadow: 0 16px 40px rgb(2 8 20 / 0.55);
-}
-
-.profile:popover-open {
-  display: grid;
-  gap: 14px;
-  animation: drop 0.16s var(--ease);
-}
-
 .self {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  animation: surface 0.2s ease-out;
 }
 
 .self .head {
-  --size: 48px;
-  border-radius: 6px;
+  --size: 96px;
+  border-radius: 10px;
 }
 
 .self .person {
-  width: 40px;
-  height: 40px;
-  flex: none;
+  width: 88px;
+  height: 88px;
   color: var(--ice);
 }
 
-.self h2 {
-  font-size: 18px;
-  line-height: 1.3;
+.self h1 {
+  margin-top: 22px;
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-.profile p {
-  font-size: 14px;
-  line-height: 1.4;
+.self p {
+  max-width: 420px;
+  margin-top: 6px;
   color: var(--soft);
 }
 
-.profile .error {
+.self .error {
+  margin-top: 18px;
   color: #ffc4bd;
   user-select: text;
 }
 
-.profile .primary,
-.profile .secondary {
-  width: 100%;
-  height: 42px;
-  padding: 0 14px;
-  font-size: 15px;
+.self .primary,
+.self .secondary {
+  margin-top: 26px;
+  padding: 0 24px;
+  gap: 12px;
 }
 
-.profile .secondary {
+.self .secondary {
   background: rgb(255 255 255 / 0.13);
 }
 
-.profile .secondary:hover {
+.self .secondary:hover {
   background: rgb(255 255 255 / 0.22);
 }
 

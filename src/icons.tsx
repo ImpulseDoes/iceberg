@@ -79,6 +79,15 @@ export const Gear = () => (
   </svg>
 )
 
+export const Microsoft = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+    <path fill="#f25022" d="M0 0h8.5v8.5H0z" />
+    <path fill="#7fba00" d="M9.5 0H18v8.5H9.5z" />
+    <path fill="#00a4ef" d="M0 9.5h8.5V18H0z" />
+    <path fill="#ffb900" d="M9.5 9.5H18V18H9.5z" />
+  </svg>
+)
+
 export const Person = () => (
   <svg className="person" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
     <path className="side" d="M5 12h10v2h3v5H2v-5h3z" />

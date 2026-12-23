@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core"
 import { useEffect, useRef, useState } from "react"
-import { Person } from "./icons"
+import { Microsoft, Person } from "./icons"
 
 type Account = {
   id: string,
@@ -16,10 +16,9 @@ function Head({ skin }: { skin: string | null }) {
 
 }
 
-export function Profile() {
+export function useProfile() {
 
   const [account, setAccount] = useState<Account | null>(null)
-  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const attempt = useRef(0)
@@ -78,36 +77,46 @@ export function Profile() {
 
   }
 
+  return { account, busy, error, signIn, cancel, signOut }
+
+}
+
+export type Self = ReturnType<typeof useProfile>
+
+export function Who({ account, open, onOpen }: { account: Account | null, open: boolean, onOpen: () => void }) {
+
   const label = account?.name ?? "Sign in"
 
   return (
-    <>
-      <button className="who" popoverTarget="profile" aria-expanded={open} aria-label={account ? `Account: ${label}` : label} data-hint={label} data-hint-side="bottom">
-        <Head skin={account?.skin ?? null} />
-      </button>
-      <div popover="auto" id="profile" className="profile" role="dialog" aria-label="Account" onToggle={(e) => setOpen(e.newState === "open")}>
-        <div className="self">
-          <Head skin={account?.skin ?? null} />
-          <div>
-            <h2>{account?.name ?? "Not signed in"}</h2>
-            <p>{account ? "Minecraft: Java Edition" : busy ? "Finish signing in in your browser." : "Use the Microsoft account you own Minecraft on."}</p>
-          </div>
-        </div>
-        {error && <p className="error" role="alert">{error}</p>}
-        {account ? (
-          <button className="secondary" onClick={signOut}>
-            Sign out
-          </button>
-        ) : busy ? (
-          <button className="secondary" onClick={cancel}>
-            Cancel
-          </button>
-        ) : (
-          <button className="primary" onClick={signIn}>
-            Sign in with Microsoft
-          </button>
-        )}
-      </div>
-    </>
+    <button className="who" aria-current={open ? "page" : undefined} aria-label={account ? `Account: ${label}` : label} data-hint={label} data-hint-side="bottom" onClick={onOpen}>
+      <Head skin={account?.skin ?? null} />
+    </button>
+  )
+
+}
+
+export function Profile({ account, busy, error, signIn, cancel, signOut }: Self) {
+
+  return (
+    <main className="self">
+      <Head skin={account?.skin ?? null} />
+      <h1>{account?.name ?? (busy ? "Finish in your browser" : "Sign in to play")}</h1>
+      <p>{account ? "Minecraft: Java Edition" : busy ? "The Microsoft sign-in page is open there" : "Use the Microsoft account you own Minecraft on"}</p>
+      {account ? (
+        <button className="secondary" onClick={signOut}>
+          Sign out
+        </button>
+      ) : busy ? (
+        <button className="secondary" onClick={cancel}>
+          Cancel
+        </button>
+      ) : (
+        <button className="primary" onClick={signIn}>
+          <Microsoft />
+          Sign in with Microsoft
+        </button>
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+    </main>
   )
 }

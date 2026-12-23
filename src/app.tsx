@@ -10,7 +10,7 @@ import type { Install } from "./installed"
 import { Close, Gear, Mark, Maximize, Minimize } from "./icons"
 import type { Run, Step } from "./play"
 import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
-import { Profile } from "./profile"
+import { Profile, useProfile, Who } from "./profile"
 import { Settings } from "./settings"
 import { Versions } from "./versions"
 
@@ -25,9 +25,9 @@ type Saved = {
 }
 
 const PAGES = ["Home", "Versions", "Browse"] as const
-export type Page = (typeof PAGES)[number] | "Settings"
+export type Page = (typeof PAGES)[number] | "Settings" | "Account"
 const KEY = "iceberg.home"
-const PLACES: Partial<Record<Page, string>> = { Home: "In the launcher", Versions: "Browsing versions", Settings: "In the settings" }
+const PLACES: Partial<Record<Page, string>> = { Home: "In the launcher", Versions: "Browsing versions", Settings: "In the settings", Account: "In the launcher" }
 
 function restore(): Saved | null {
 
@@ -57,6 +57,7 @@ export function App() {
   const [machine, setMachine] = useState<Machine>()
   const [run, setRun] = useState<Run>()
   const timer = useRef(0)
+  const self = useProfile()
   const prefs = machine?.values
 
   const load = useCallback(() => {
@@ -252,7 +253,7 @@ export function App() {
           <button className="gear" aria-label="Settings" aria-current={page === "Settings" ? "page" : undefined} data-hint="Settings" data-hint-side="bottom" onClick={() => (measure(), setPage("Settings"))}>
             <Gear />
           </button>
-          <Profile />
+          <Who account={self.account} open={page === "Account"} onOpen={() => setPage("Account")} />
           <button aria-label="Minimize" onClick={() => win.minimize()}>
             <Minimize />
           </button>
@@ -266,7 +267,9 @@ export function App() {
       </header>
 
       {pick && <Backdrop art={pick.version.art} deep={page !== "Home"} />}
-      {page === "Settings" ? (
+      {page === "Account" ? (
+        <Profile {...self} />
+      ) : page === "Settings" ? (
         machine && <Settings machine={machine} onChange={prefer} onReload={measure} onNotify={notify} />
       ) : pick ? (
         <>
