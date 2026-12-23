@@ -21,8 +21,9 @@ export function Tune({ family, versions, value, onChange }: Props) {
 
     if (e.newState !== "open") return
 
-    const box = e.currentTarget.previousElementSibling!.getBoundingClientRect()
-    const zoom = e.currentTarget.currentCSSZoom
+    const button = e.currentTarget.previousElementSibling!
+    const box = button.getBoundingClientRect()
+    const zoom = button.currentCSSZoom
 
     e.currentTarget.style.right = `${Math.min((innerWidth - box.right) / zoom, innerWidth / zoom - WIDTH - 12)}px`
     e.currentTarget.style.width = `${WIDTH}px`

@@ -9,13 +9,14 @@ use crate::{
 };
 use serde::Serialize;
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::atomic::{AtomicBool, Ordering::SeqCst},
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{ipc::Channel, Manager};
 
@@ -26,6 +27,7 @@ const ASSETS: &str = "https://resources.download.minecraft.net";
 const SYSTEM: &str = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "osx" } else { "linux" };
 const FOREIGN: [&str; 2] = if cfg!(target_arch = "aarch64") { [":natives-windows", ":natives-windows-x86"] } else { [":natives-windows-arm64", ":natives-windows-x86"] };
 const TOOLS: [&str; 2] = ["lib/ct.sym", "lib/jvm.lib"];
+const KEY: &str = "4ca2f26d8207457289b420ad8d180cb0";
 const PATIENCE: Duration = Duration::from_secs(90);
 
 static BUSY: AtomicBool = AtomicBool::new(false);
@@ -354,6 +356,13 @@ fn prepare(roots: &Roots, game: &str, java: &str, say: &(dyn Fn(&'static str, Op
     Ok(ready)
 }
 
+fn pass(time: u128) -> String {
+
+    let sum: String = Sha256::digest(format!("{KEY}{time}")).iter().map(|b| format!("{b:02x}")).collect();
+
+    format!("{time}-{sum}")
+}
+
 fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings: &Settings) -> Vec<String> {
 
     let path = |p: &Path| p.to_string_lossy().into_owned();
@@ -383,6 +392,7 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
     let mut out = vec![format!("-Xmx{}M", settings.memory)];
 
     out.extend(words(&settings.args));
+    out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
     out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["jvm"], features, &values)));
     out.push(game.profile["mainClass"].as_str().unwrap_or_default().into());
     out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["game"], features, &values)));

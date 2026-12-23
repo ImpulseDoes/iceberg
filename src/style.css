@@ -1059,6 +1059,7 @@ nav button[aria-current]::after {
 }
 
 .depth {
+  container-type: inline-size;
   scrollbar-width: none;
 }
 
@@ -2174,6 +2175,14 @@ nav button[aria-current]::after {
   width: max-content;
   max-width: calc(100% - clamp(400px, 42%, 600px) - 48px);
   white-space: normal;
+}
+
+@container (max-width: 900px) {
+
+  .water {
+    grid-template-columns: 1fr;
+  }
+
 }
 
 @media (max-width: 1080px) {
