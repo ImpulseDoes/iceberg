@@ -289,7 +289,7 @@ export function App() {
 
   const launch = async ({ id, loader, instance }: Pick) => {
 
-    if (loader !== "Iceberg") return notify("Only Iceberg can launch for now. It runs on 1.21.11.")
+    if (loader !== "Iceberg") return notify("Only Iceberg can launch for now. It runs on 1.21 and newer.")
     if (run) return notify("The game is already running.")
 
     const tell = new Channel<Step>((step) => setRun({ id, loader, instance, ...step }))

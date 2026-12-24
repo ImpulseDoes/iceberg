@@ -603,9 +603,11 @@ mod tests {
     #[test]
     fn bundles_mods_only_where_they_fit() {
 
-        let files = bundled(Path::new("root"), "1.21.11").unwrap();
+        let all: Value = serde_json::from_str(BUNDLED).unwrap();
+        let games: Vec<_> = all.as_object().unwrap().keys().collect();
+        let files: Vec<_> = games.iter().flat_map(|g| bundled(Path::new("root"), g).unwrap()).collect();
 
-        assert!(!files.is_empty() && bundled(Path::new("root"), "1.20").unwrap().is_empty());
+        assert!(games.iter().all(|g| !bundled(Path::new("root"), g).unwrap().is_empty()) && bundled(Path::new("root"), "1.20").unwrap().is_empty());
 
         for file in files {
             assert!(file.url.starts_with("https://cdn.modrinth.com/") && file.sha1.is_some_and(|s| s.len() == 40) && file.size.is_some());

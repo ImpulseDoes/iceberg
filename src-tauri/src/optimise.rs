@@ -52,7 +52,11 @@ fn unused(roots: &Roots, ready: &Game, java: &str) -> Result<(), String> {
         }
     };
 
-    let versions: Vec<_> = fs::read_dir(root.join("versions")).map_err(|e| e.to_string())?.flatten().collect();
+    let versions = root.join("versions");
+
+    forget(&versions, &ready.id, &instances::folders(&root.join("instances")).into_iter().map(|(_, game)| game).collect());
+
+    let versions: Vec<_> = fs::read_dir(versions).map_err(|e| e.to_string())?.flatten().collect();
 
     for entry in &versions {
 
@@ -76,6 +80,19 @@ fn unused(roots: &Roots, ready: &Game, java: &str) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+fn forget(versions: &Path, ready: &str, used: &HashSet<String>) {
+
+    for entry in fs::read_dir(versions).into_iter().flatten().flatten() {
+
+        let id = entry.file_name().to_string_lossy().into_owned();
+        let game = id.strip_suffix("-iceberg").unwrap_or(&id);
+
+        if !used.contains(game) && !ready.starts_with(&format!("{game}-")) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
 }
 
 fn instance(folder: &Path, game: &str) {
@@ -238,6 +255,23 @@ mod tests {
         tidy(&dir, &HashSet::from([good.clone()]));
 
         assert!(good.exists() && !dir.join("b").exists());
+
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn forgets_versions_no_instance_uses() {
+
+        let dir = folder("versions");
+
+        for id in ["1.21.4", "1.21.4-iceberg", "1.21.11", "1.21.11-iceberg", "26.4.1", "26.4.1-iceberg"] {
+            put(dir.join(id).join("a.json"), 0);
+        }
+
+        forget(&dir, "26.4.1-iceberg", &HashSet::from(["1.21.11".to_owned()]));
+
+        assert!(!dir.join("1.21.4").exists() && !dir.join("1.21.4-iceberg").exists());
+        assert!(["1.21.11", "1.21.11-iceberg", "26.4.1", "26.4.1-iceberg"].iter().all(|id| dir.join(id).exists()));
 
         fs::remove_dir_all(dir).unwrap();
     }

@@ -13,7 +13,7 @@ use std::{
 };
 
 const CDN: &str = "https://cdn.modrinth.com/";
-const ICE: &[u8] = include_bytes!("../../src/vendor/ice/ice.jar");
+const ICE: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/ice.rs"));
 const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
 const FRESH: [&str; 5] = [".fabric", "logs", "crash-reports", "launch.log", "instance.json"];
 const LONGEST: usize = 48;
@@ -159,7 +159,7 @@ fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance,
     let instance = Instance { id: claim(root, &name)?, name, game: game.into(), loader: loader.into(), own, content: Vec::new() };
 
     write(root, &instance)?;
-    equip(&root.join(&instance.id), loader)?;
+    equip(&root.join(&instance.id), game, loader)?;
 
     Ok(instance)
 }
@@ -276,16 +276,29 @@ fn recycle(folder: &Path) -> Result<(), String> {
     fs::remove_dir_all(folder).map_err(|e| e.to_string())
 }
 
-fn equip(folder: &Path, loader: &str) -> Result<(), String> {
+fn ice(game: &str) -> Option<&'static [u8]> {
 
-    let mods = folder.join("mods");
-    let jar = mods.join("ice.jar");
+    let number = |id: &str| id.split('.').map(|n| n.parse::<u32>().ok()).collect::<Option<Vec<_>>>();
+    let wanted = number(game)?;
 
-    if loader != "Iceberg" || fs::read(&jar).is_ok_and(|old| old == ICE) {
+    ICE.iter().rfind(|(drop, _)| number(drop).is_some_and(|d| d.get(..2) == wanted.get(..2) && d <= wanted)).map(|(_, jar)| *jar)
+}
+
+fn equip(folder: &Path, game: &str, loader: &str) -> Result<(), String> {
+
+    if loader != "Iceberg" {
         return Ok(());
     }
 
-    fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ICE)).map_err(|e| format!("Could not add Ice: {e}"))
+    let mods = folder.join("mods");
+    let jar = mods.join("ice.jar");
+    let ice = ice(game).ok_or_else(|| format!("Iceberg does not run on {game} yet."))?;
+
+    if fs::read(&jar).is_ok_and(|old| old == ice) {
+        return Ok(());
+    }
+
+    fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ice)).map_err(|e| format!("Could not add Ice: {e}"))
 }
 
 pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<PathBuf, String> {
@@ -301,7 +314,7 @@ pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<P
 
     let folder = root.join(instance.id);
 
-    equip(&folder, loader)?;
+    equip(&folder, game, loader)?;
 
     Ok(folder)
 }
@@ -583,19 +596,34 @@ mod tests {
 
         let ours = || pick(&root, Some("ours"), "1.21.11", "Iceberg");
 
-        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
-        assert!(ICE.starts_with(b"PK") && !root.join("plain/mods").exists());
+        let jar = ice("1.21.11").unwrap();
+
+        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), jar);
+        assert!(jar.starts_with(b"PK") && !root.join("plain/mods").exists());
 
         fs::write(root.join("ours/mods/ice.jar"), "old").unwrap();
 
         assert_eq!(ours().unwrap(), root.join("ours"));
-        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
+        assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), jar);
         assert_eq!(pick(&root, None, "1.21.11", "Iceberg").unwrap(), root.join("1.21.11-iceberg"));
         assert_eq!(pick(&root, None, "1.21.11", "Iceberg").unwrap(), root.join("1.21.11-iceberg"));
         assert_eq!(pick(&root, None, "1.21.11", "Vanilla").unwrap(), root.join("1.21.11"));
         assert!(pick(&root, Some("ours"), "1.21.11", "Fabric").is_err() && pick(&root, Some("../ours"), "1.21.11", "Iceberg").is_err());
 
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn gives_every_version_its_own_ice() {
+
+        let drop = |game: &str| ice(game).and_then(|jar| ICE.iter().find(|(_, all)| *all == jar)).map(|(drop, _)| *drop);
+
+        for (game, wanted) in [("1.21", "1.21"), ("1.21.1", "1.21"), ("1.21.3", "1.21.2"), ("1.21.8", "1.21.6"), ("1.21.10", "1.21.9"), ("1.21.11", "1.21.11"), ("26.1.2", "26.1"), ("26.4.1", "26.4")] {
+            assert_eq!(drop(game), Some(wanted), "{game}");
+        }
+
+        assert!(["1.20.6", "26.5", "27.1", "26w14a", "1.21-pre1", ""].iter().all(|game| ice(game).is_none()));
+        assert!(ICE.iter().all(|(_, jar)| jar.starts_with(b"PK")));
     }
 
     #[test]

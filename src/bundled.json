@@ -1,12 +1,1322 @@
 {
+  "1.21": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.6.13+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/u1OEbNKx/sodium-fabric-0.6.13%2Bmc1.21.1.jar",
+      "sha1": "928a2598178c3a58b0638bab842f467d2e49251a",
+      "size": 1297761
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.8+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/zsoi0dso/iris-fabric-1.8.8%2Bmc1.21.1.jar",
+      "sha1": "4e0df4011503b4b36ba69877ea7247c1a47fea00",
+      "size": 2690177
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.15.2+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Yu6L8EnD/lithium-fabric-0.15.2%2Bmc1.21.1.jar",
+      "sha1": "72d9c51e9ece62018f290bfbbf7bbb87190cc7ed",
+      "size": 797184
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-7.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/wmIZ4wP4/ferritecore-7.0.0-fabric.jar",
+      "sha1": "95b18b0f1673bbbe328812c3052cc1a921591f0f",
+      "size": 117333
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar",
+      "sha1": "5067bdff1d5cc6d2dd89986f98bd8bd7ae62fb98",
+      "size": 342235
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.8.2-mc1.21.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/ivkfruZP/entityculling-fabric-1.8.2-mc1.21.jar",
+      "sha1": "9b21d48e4c95ebf94aac46b5fcd6a4d86fd7cfc7",
+      "size": 469193
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-11.0.5.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar",
+      "sha1": "2321d890a25b5985eba576d7cd8fe9a9c136e33d",
+      "size": 975846
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/GBH14HiF/dynamic-fps-3.11.4%2Bminecraft-1.21.0-fabric.jar",
+      "sha1": "c0ee92c6d8a48e077aa9b02f3470619eab17d59c",
+      "size": 217532
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.9.0-mc1.21.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/s3HQXMAH/skinlayers3d-fabric-1.9.0-mc1.21.jar",
+      "sha1": "a9c8692c325424759349480c4c336a1426eb20fe",
+      "size": 871702
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar",
+      "sha1": "97452cfadfde1f8f8c67838643019eabafa58fbb",
+      "size": 1082585
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21-2.26.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ylmBQ38A/MouseTweaks-fabric-mc1.21-2.26.jar",
+      "sha1": "ee81af33a5606ef2cd057e075833d7c69836c210",
+      "size": 75984
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.1-v2.9.1.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/D8K0KJXM/NoChatReports-FABRIC-1.21.1-v2.9.1.jar",
+      "sha1": "789cabd9b1fed079af87f675d1d6c1c95b603e19",
+      "size": 309410
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.102.0+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/oGwyXeEI/fabric-api-0.102.0%2B1.21.jar",
+      "sha1": "43035a1c6f506285a9910bc8038d1b1b925f8dd1",
+      "size": 2285859
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.4.2+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar",
+      "sha1": "aa1b9a49f9f190dfe4825c502b150817dd2998c3",
+      "size": 232325
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-15.0.166-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/cJ3qekXn/cloth-config-15.0.166-fabric.jar",
+      "sha1": "7953cdac56f2849b7232c68e8bebb9168c8e312f",
+      "size": 1157952
+    }
+  ],
+  "1.21.1": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.8.15+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/P6SEPTir/sodium-fabric-0.8.15%2Bmc1.21.1.jar",
+      "sha1": "b3010f80fdc0d2b152bdf8185a614b55a910a455",
+      "size": 1578370
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.14-beta.1+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/bAo1Qhte/iris-fabric-1.8.14-beta.1%2Bmc1.21.1.jar",
+      "sha1": "6776c0340845887477bfa463acc736ce7fcb6de5",
+      "size": 2791343
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.15.4+mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/N08Z8wog/lithium-fabric-0.15.4%2Bmc1.21.1.jar",
+      "sha1": "7d82a004403b7780d4443d8e40361a55cfd0ae63",
+      "size": 797454
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-7.0.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/sOzRw3CG/ferritecore-7.0.3-fabric.jar",
+      "sha1": "a8a6a34fcda177da2828cedef44e0e538cf78aad",
+      "size": 123450
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.6.15+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/aLnBqxFW/ImmediatelyFast-Fabric-1.6.15%2B1.21.1.jar",
+      "sha1": "5067bdff1d5cc6d2dd89986f98bd8bd7ae62fb98",
+      "size": 342235
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/THpz6wLh/entityculling-fabric-1.12.3-mc1.21.1.jar",
+      "sha1": "f4e1efe2c9423c83b9caa61b19f82634a8d18528",
+      "size": 1536680
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-11.0.5.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar",
+      "sha1": "2321d890a25b5985eba576d7cd8fe9a9c136e33d",
+      "size": 975846
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/GBH14HiF/dynamic-fps-3.11.4%2Bminecraft-1.21.0-fabric.jar",
+      "sha1": "c0ee92c6d8a48e077aa9b02f3470619eab17d59c",
+      "size": 217532
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/F3qZNvUC/skinlayers3d-fabric-1.12.0-mc1.21.1.jar",
+      "sha1": "91d1a15abc91f1cd3970d27181b80cd04c206b88",
+      "size": 1915293
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar",
+      "sha1": "97452cfadfde1f8f8c67838643019eabafa58fbb",
+      "size": 1082585
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21-2.26.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ylmBQ38A/MouseTweaks-fabric-mc1.21-2.26.jar",
+      "sha1": "ee81af33a5606ef2cd057e075833d7c69836c210",
+      "size": 75984
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.1-v2.9.1.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/D8K0KJXM/NoChatReports-FABRIC-1.21.1-v2.9.1.jar",
+      "sha1": "789cabd9b1fed079af87f675d1d6c1c95b603e19",
+      "size": 309410
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.116.19+1.21.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
+      "sha1": "4f99f687dd94ef664b6c43f7ad038f1cf861e8cf",
+      "size": 2453994
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.4.2+1.21.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/U5bhVym2/placeholder-api-2.4.2%2B1.21.jar",
+      "sha1": "aa1b9a49f9f190dfe4825c502b150817dd2998c3",
+      "size": 232325
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-15.0.166-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/cJ3qekXn/cloth-config-15.0.166-fabric.jar",
+      "sha1": "7953cdac56f2849b7232c68e8bebb9168c8e312f",
+      "size": 1157952
+    }
+  ],
+  "1.21.2": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.6.1+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/gXZfuKxx/sodium-fabric-0.6.1%2Bmc1.21.3.jar",
+      "sha1": "0aa2c68de31579449fd05bff323bcd29ee01a5a7",
+      "size": 1289984
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.0+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/qyGMuaY6/iris-fabric-1.8.0%2Bmc1.21.3.jar",
+      "sha1": "5dcfc8fce529160f3c6c1e037e19e72009d7473e",
+      "size": 2660855
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.14.6+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W0Cc7ZVd/lithium-fabric-0.14.6%2Bmc1.21.3.jar",
+      "sha1": "60bcb667e8cce63b564837eb7ae6d88ae80bd2bc",
+      "size": 744541
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.7.2+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/2zcdbf00/ImmediatelyFast-Fabric-1.7.2%2B1.21.3.jar",
+      "sha1": "83376c91cc4c48ea7fb6f18d80c7033ad345afc2",
+      "size": 224895
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-12.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fzwJOLlA/modmenu-12.0.1.jar",
+      "sha1": "32a4d57de36fb741d69676c158bcca1888ade384",
+      "size": 986251
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.8+minecraft-1.21.2-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/wMNsaKHd/dynamic-fps-3.11.8%2Bminecraft-1.21.2-fabric.jar",
+      "sha1": "59df2468ef923b95980b4c78709ab3c57d9528bf",
+      "size": 222371
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/b5ZiCjAr/appleskin-fabric-mc1.21-3.0.6.jar",
+      "sha1": "97452cfadfde1f8f8c67838643019eabafa58fbb",
+      "size": 1082585
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.3-v2.10.1.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/Cg7X9iDa/NoChatReports-FABRIC-1.21.3-v2.10.1.jar",
+      "sha1": "92961394b4dd5c04558573e9f576eb0b0f29fbde",
+      "size": 309729
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.106.1+1.21.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/UEjZZNue/fabric-api-0.106.1%2B1.21.2.jar",
+      "sha1": "4ad6afcfb5353bf9b8ee84d744963fbe31762a93",
+      "size": 2301393
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.5.2+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/eeN3FuMY/placeholder-api-2.5.2%2B1.21.3.jar",
+      "sha1": "841b1ef57880fc0f94a22ab268b737c3830b5595",
+      "size": 237288
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-16.0.143-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FgXq8Sfo/cloth-config-16.0.143-fabric.jar",
+      "sha1": "59bae445dc49e10b5717a3ae253b12b983ed1f49",
+      "size": 1150490
+    }
+  ],
+  "1.21.3": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.6.8+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/LL4puCl1/sodium-fabric-0.6.8%2Bmc1.21.3.jar",
+      "sha1": "46cf4a2562f872468908e33683b1b6d1462a9e54",
+      "size": 1291992
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.1+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/xQYJAYTI/iris-fabric-1.8.1%2Bmc1.21.3.jar",
+      "sha1": "8a619bc45540a4f3eeff17d9427bbd343669f291",
+      "size": 2663618
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.14.6+mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W0Cc7ZVd/lithium-fabric-0.14.6%2Bmc1.21.3.jar",
+      "sha1": "60bcb667e8cce63b564837eb7ae6d88ae80bd2bc",
+      "size": 744541
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-7.1.0-hotfix-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/a3QXXGz2/ferritecore-7.1.0-hotfix-fabric.jar",
+      "sha1": "065410c520d858893c8f130d32f63a11317d6119",
+      "size": 107124
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.7.2+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/2zcdbf00/ImmediatelyFast-Fabric-1.7.2%2B1.21.3.jar",
+      "sha1": "83376c91cc4c48ea7fb6f18d80c7033ad345afc2",
+      "size": 224895
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/1ceAm9ns/entityculling-fabric-1.12.3-mc1.21.3.jar",
+      "sha1": "4d0a1e43120aa56a9278956f2432f28661239be1",
+      "size": 1537981
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-12.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fzwJOLlA/modmenu-12.0.1.jar",
+      "sha1": "32a4d57de36fb741d69676c158bcca1888ade384",
+      "size": 986251
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.8+minecraft-1.21.2-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/wMNsaKHd/dynamic-fps-3.11.8%2Bminecraft-1.21.2-fabric.jar",
+      "sha1": "59df2468ef923b95980b4c78709ab3c57d9528bf",
+      "size": 222371
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/6KfTg7DE/skinlayers3d-fabric-1.12.0-mc1.21.3.jar",
+      "sha1": "a384c49a589b6efee7db2f700f5cb53249dfa313",
+      "size": 1911354
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.3-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/cHQjeYVS/appleskin-fabric-mc1.21.3-3.0.6.jar",
+      "sha1": "5bf91b0df04e27b94b8dff36aa782cc9f44fc2f6",
+      "size": 1095505
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/m8rwZENW/MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "sha1": "8267df3b46152116a252d085da525fb84400a95a",
+      "size": 76225
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.3-v2.10.1.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/Cg7X9iDa/NoChatReports-FABRIC-1.21.3-v2.10.1.jar",
+      "sha1": "92961394b4dd5c04558573e9f576eb0b0f29fbde",
+      "size": 309729
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.114.1+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wLq4rGsB/fabric-api-0.114.1%2B1.21.3.jar",
+      "sha1": "d1ffd05bd3bea0949ada538fa3b1aead57053330",
+      "size": 2380714
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.5.2+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/eeN3FuMY/placeholder-api-2.5.2%2B1.21.3.jar",
+      "sha1": "841b1ef57880fc0f94a22ab268b737c3830b5595",
+      "size": 237288
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-16.0.143-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FgXq8Sfo/cloth-config-16.0.143-fabric.jar",
+      "sha1": "59bae445dc49e10b5717a3ae253b12b983ed1f49",
+      "size": 1150490
+    }
+  ],
+  "1.21.4": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.6.13+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/c3YkZvne/sodium-fabric-0.6.13%2Bmc1.21.4.jar",
+      "sha1": "c881d2db971207c396b5629632437f1520c0c478",
+      "size": 1306799
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.8+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/Ca054sTe/iris-fabric-1.8.8%2Bmc1.21.4.jar",
+      "sha1": "54f7ab6450530bdca2ba44887b53458f78a256ef",
+      "size": 2682702
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.15.3+mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/u8pHPXJl/lithium-fabric-0.15.3%2Bmc1.21.4.jar",
+      "sha1": "b7100505d1178b0f9a1dac4a24472ad1293b890c",
+      "size": 797555
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-7.1.3-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/7KqeXPRS/ferritecore-7.1.3-fabric.jar",
+      "sha1": "7b08d3c7242b18c9e15c11d365d368dde6955a9c",
+      "size": 109879
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.8.8+1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/CbY6NrjY/ImmediatelyFast-Fabric-1.8.8%2B1.21.4.jar",
+      "sha1": "ffa26a51b9bcbc09587f4f2a8f7d7025214b7829",
+      "size": 334574
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/9ZHqxyOt/entityculling-fabric-1.12.3-mc1.21.4.jar",
+      "sha1": "2d0d5f2a25bb11039832374db3374dd012c6e659",
+      "size": 1538987
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-13.0.4.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/qEKKsTqd/modmenu-13.0.4.jar",
+      "sha1": "b5d816f6df9ffb9af8f9c2b43dfb15d9bbfcf400",
+      "size": 1050885
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.8+minecraft-1.21.2-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/wMNsaKHd/dynamic-fps-3.11.8%2Bminecraft-1.21.2-fabric.jar",
+      "sha1": "59df2468ef923b95980b4c78709ab3c57d9528bf",
+      "size": 222371
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/I56QFkvs/skinlayers3d-fabric-1.12.0-mc1.21.4.jar",
+      "sha1": "cb4b9d62a88c564bb983a0c288397580c690a2aa",
+      "size": 1910738
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.3-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/cHQjeYVS/appleskin-fabric-mc1.21.3-3.0.6.jar",
+      "sha1": "5bf91b0df04e27b94b8dff36aa782cc9f44fc2f6",
+      "size": 1095505
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/m8rwZENW/MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "sha1": "8267df3b46152116a252d085da525fb84400a95a",
+      "size": 76225
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.4-v2.11.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/9xt05630/NoChatReports-FABRIC-1.21.4-v2.11.0.jar",
+      "sha1": "9fc63f45ee0f157fd161f57f2af1db20ae603918",
+      "size": 321286
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.119.4+1.21.4.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/p96k10UR/fabric-api-0.119.4%2B1.21.4.jar",
+      "sha1": "1c7871b6af04edc8b8f0dbad12606d67f6118a11",
+      "size": 2149128
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.5.2+1.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/eeN3FuMY/placeholder-api-2.5.2%2B1.21.3.jar",
+      "sha1": "841b1ef57880fc0f94a22ab268b737c3830b5595",
+      "size": 237288
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-17.0.144-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/TJ6o2sr4/cloth-config-17.0.144-fabric.jar",
+      "sha1": "63a1a3b25c642f5a745dfcc9bdc0841660f560af",
+      "size": 1152857
+    }
+  ],
+  "1.21.5": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.6.13+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/DA250htH/sodium-fabric-0.6.13%2Bmc1.21.5.jar",
+      "sha1": "6a7132ea86653541fa53ef88c764c8ac0cde81cc",
+      "size": 1336477
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.8.11+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/U6evbjd0/iris-fabric-1.8.11%2Bmc1.21.5.jar",
+      "sha1": "3806a7c76347bcfd9f02b1317a5ddd1541bd24a7",
+      "size": 2714605
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.16.3+mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/xcELvp6R/lithium-fabric-0.16.3%2Bmc1.21.5.jar",
+      "sha1": "eaa7ef4e1dba9006dd216bb310eb8ec3dccd84bc",
+      "size": 791052
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha1": "974662c047d5eaa34d372be09409b8b754c223f4",
+      "size": 82475
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.9.7+1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/AJh4ziDx/ImmediatelyFast-Fabric-1.9.7%2B1.21.5.jar",
+      "sha1": "7bc7380cbae85467d3f264d6a88dee77473bcdf5",
+      "size": 228032
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/vuqiBheS/entityculling-fabric-1.12.3-mc1.21.5.jar",
+      "sha1": "ed0f59fe2accbf13e8931a67b472f1113dc9855b",
+      "size": 1537842
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-14.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/2ZvBR7XI/modmenu-14.0.2.jar",
+      "sha1": "37de7f1496d379a7df98f4b400a790ecafc005ff",
+      "size": 1069803
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.5-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/9io2uHZG/dynamic-fps-3.11.4%2Bminecraft-1.21.5-fabric.jar",
+      "sha1": "56255b3327d319f502f4deed9c6df98e53c211ba",
+      "size": 218573
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/1BOptufC/skinlayers3d-fabric-1.12.0-mc1.21.5.jar",
+      "sha1": "fe8b349efb7cf2fc8f320c2ff2ebb798e19549c7",
+      "size": 1909608
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.5-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/VfjnbBAT/appleskin-fabric-mc1.21.5-3.0.6.jar",
+      "sha1": "f0f13f77193acbdf6fda4f8be8f09646117aebae",
+      "size": 1096137
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/m8rwZENW/MouseTweaks-fabric-mc1.21.3-2.27.jar",
+      "sha1": "8267df3b46152116a252d085da525fb84400a95a",
+      "size": 76225
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.5-v2.12.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/CHlHxkvf/NoChatReports-FABRIC-1.21.5-v2.12.0.jar",
+      "sha1": "82a9a193cc1214ac58aa573f7def25b5a3ee4c18",
+      "size": 318499
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.128.2+1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/kKEGlsne/fabric-api-0.128.2%2B1.21.5.jar",
+      "sha1": "920dea0ac4ff08f539099215eace9fda3e3fb2e3",
+      "size": 2248994
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.6.4+1.21.5.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/8x0q8gHM/placeholder-api-2.6.4%2B1.21.5.jar",
+      "sha1": "db8f916f040cb21efc395ca9e4d988f8a75f42d4",
+      "size": 257878
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-18.0.145-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/qA00xo1O/cloth-config-18.0.145-fabric.jar",
+      "sha1": "db73460f84cede7b5fc67dce7c38bbeb5444c63e",
+      "size": 1152219
+    }
+  ],
+  "1.21.6": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/7pwil2dy/sodium-fabric-0.7.3%2Bmc1.21.8.jar",
+      "sha1": "c9ed2b00385ea191e81ea4da51c008755fe90a26",
+      "size": 1621285
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.9.6+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/Rhzf61g1/iris-fabric-1.9.6%2Bmc1.21.8.jar",
+      "sha1": "70fc97aa5eef2df2085a078ecb17d6bfce6756dd",
+      "size": 2742813
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.17.0+mc1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/XWGBHYcB/lithium-fabric-0.17.0%2Bmc1.21.6.jar",
+      "sha1": "78f513f63036bc8fa061b5ee1aa88d5779f5a52c",
+      "size": 792413
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha1": "974662c047d5eaa34d372be09409b8b754c223f4",
+      "size": 82475
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.10.3+1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/9JPEk4KN/ImmediatelyFast-Fabric-1.10.3%2B1.21.6.jar",
+      "sha1": "ad17f085506040b3be320cde489b365f4c7484f6",
+      "size": 194731
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.8.2-mc1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/5wVZFo2d/entityculling-fabric-1.8.2-mc1.21.6.jar",
+      "sha1": "56c5a0617863c53cf7e338d6ff862d02801a1f75",
+      "size": 473028
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-15.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+      "sha1": "25230ceed86d58915532d935bae6132364b530eb",
+      "size": 1087256
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.6-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/OnRerL4D/dynamic-fps-3.11.4%2Bminecraft-1.21.6-fabric.jar",
+      "sha1": "e62fac32f6c2c9133dc0106e066cafa67d9a9fe8",
+      "size": 218867
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.9.0-mc1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/nprDnVnJ/skinlayers3d-fabric-1.9.0-mc1.21.6.jar",
+      "sha1": "73d48e688d28d4f1a342177801822ef28eb88dda",
+      "size": 867372
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/YAjCkZ29/appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "sha1": "18fc3a8be56c802e3515ed3e2b6376eb00cd3eaf",
+      "size": 1092685
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/K0YD3bG1/MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "sha1": "e6e909296655aa3f15df72d86c9379cd98d2d09b",
+      "size": 76073
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.6-v2.13.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/G2i6IY0q/NoChatReports-FABRIC-1.21.6-v2.13.0.jar",
+      "sha1": "bcb55c2816544496434c918e5cc8785a0c43bbfe",
+      "size": 249097
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.128.2+1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/F5TVHWcE/fabric-api-0.128.2%2B1.21.6.jar",
+      "sha1": "b273a883a3864108453a5d5f0b9e4f0a870c9579",
+      "size": 2209737
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.7.2+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/1S1kjZ9W/placeholder-api-2.7.2%2B1.21.8.jar",
+      "sha1": "f538eec8d6ec2e1af3c9e8ee73e4a4787abcd9cc",
+      "size": 263060
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-19.0.167-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/upGPG2WC/cloth-config-19.0.167-fabric.jar",
+      "sha1": "f62fda663cb7bb7a76ff154269ccb12d7d4617b3",
+      "size": 1149889
+    }
+  ],
+  "1.21.7": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/7pwil2dy/sodium-fabric-0.7.3%2Bmc1.21.8.jar",
+      "sha1": "c9ed2b00385ea191e81ea4da51c008755fe90a26",
+      "size": 1621285
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.9.6+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/Rhzf61g1/iris-fabric-1.9.6%2Bmc1.21.8.jar",
+      "sha1": "70fc97aa5eef2df2085a078ecb17d6bfce6756dd",
+      "size": 2742813
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.18.0+mc1.21.7.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/77EtzYFA/lithium-fabric-0.18.0%2Bmc1.21.7.jar",
+      "sha1": "360edacc02b56a16e693512af03b46f294dff068",
+      "size": 792413
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha1": "974662c047d5eaa34d372be09409b8b754c223f4",
+      "size": 82475
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.11.2+1.21.7.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/WbU84LUp/ImmediatelyFast-Fabric-1.11.2%2B1.21.7.jar",
+      "sha1": "908ae751fe7228f2c08ef616bba521794ce79661",
+      "size": 194728
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.8.2-mc1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/5wVZFo2d/entityculling-fabric-1.8.2-mc1.21.6.jar",
+      "sha1": "56c5a0617863c53cf7e338d6ff862d02801a1f75",
+      "size": 473028
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-15.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+      "sha1": "25230ceed86d58915532d935bae6132364b530eb",
+      "size": 1087256
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.6-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/OnRerL4D/dynamic-fps-3.11.4%2Bminecraft-1.21.6-fabric.jar",
+      "sha1": "e62fac32f6c2c9133dc0106e066cafa67d9a9fe8",
+      "size": 218867
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.9.0-mc1.21.6.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/nprDnVnJ/skinlayers3d-fabric-1.9.0-mc1.21.6.jar",
+      "sha1": "73d48e688d28d4f1a342177801822ef28eb88dda",
+      "size": 867372
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/YAjCkZ29/appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "sha1": "18fc3a8be56c802e3515ed3e2b6376eb00cd3eaf",
+      "size": 1092685
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/K0YD3bG1/MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "sha1": "e6e909296655aa3f15df72d86c9379cd98d2d09b",
+      "size": 76073
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.8-v2.15.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/pmpg6ocz/NoChatReports-FABRIC-1.21.8-v2.15.0.jar",
+      "sha1": "3a46f907bbdb6af78da01b501e69f9558cdb0197",
+      "size": 249165
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.129.0+1.21.7.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/JntuF9Ul/fabric-api-0.129.0%2B1.21.7.jar",
+      "sha1": "60bb50ad1f7d316be9ba662e84089e1affdd44e6",
+      "size": 2212353
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.7.2+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/1S1kjZ9W/placeholder-api-2.7.2%2B1.21.8.jar",
+      "sha1": "f538eec8d6ec2e1af3c9e8ee73e4a4787abcd9cc",
+      "size": 263060
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-19.0.167-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/upGPG2WC/cloth-config-19.0.167-fabric.jar",
+      "sha1": "f62fda663cb7bb7a76ff154269ccb12d7d4617b3",
+      "size": 1149889
+    }
+  ],
+  "1.21.8": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/7pwil2dy/sodium-fabric-0.7.3%2Bmc1.21.8.jar",
+      "sha1": "c9ed2b00385ea191e81ea4da51c008755fe90a26",
+      "size": 1621285
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.9.6+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/Rhzf61g1/iris-fabric-1.9.6%2Bmc1.21.8.jar",
+      "sha1": "70fc97aa5eef2df2085a078ecb17d6bfce6756dd",
+      "size": 2742813
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.18.1+mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/qxIL7Kb8/lithium-fabric-0.18.1%2Bmc1.21.8.jar",
+      "sha1": "4d7e594b4f4af78c0591eaecde298e3eb046eb05",
+      "size": 839866
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.0.4-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/LdlksamY/ferritecore-8.0.4-fabric.jar",
+      "sha1": "974662c047d5eaa34d372be09409b8b754c223f4",
+      "size": 82475
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.12.6+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/zihthChu/ImmediatelyFast-Fabric-1.12.6%2B1.21.8.jar",
+      "sha1": "300295b237fa1fcc0cb93ef07cf12ee86baf367e",
+      "size": 300649
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/W0hm6yXP/entityculling-fabric-1.12.3-mc1.21.8.jar",
+      "sha1": "527f9857dbafe3cf13ff58c1ce6faec49a073d86",
+      "size": 1539046
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-15.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+      "sha1": "25230ceed86d58915532d935bae6132364b530eb",
+      "size": 1087256
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.6-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/OnRerL4D/dynamic-fps-3.11.4%2Bminecraft-1.21.6-fabric.jar",
+      "sha1": "e62fac32f6c2c9133dc0106e066cafa67d9a9fe8",
+      "size": 218867
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/pHadE0wi/skinlayers3d-fabric-1.12.0-mc1.21.8.jar",
+      "sha1": "5cf00aaa964c4e1f901d1aebdec300467e874b33",
+      "size": 1910686
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/YAjCkZ29/appleskin-fabric-mc1.21.6-3.0.6.jar",
+      "sha1": "18fc3a8be56c802e3515ed3e2b6376eb00cd3eaf",
+      "size": 1092685
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/K0YD3bG1/MouseTweaks-fabric-mc1.21.6-2.28.jar",
+      "sha1": "e6e909296655aa3f15df72d86c9379cd98d2d09b",
+      "size": 76073
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.8-v2.15.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/pmpg6ocz/NoChatReports-FABRIC-1.21.8-v2.15.0.jar",
+      "sha1": "3a46f907bbdb6af78da01b501e69f9558cdb0197",
+      "size": 249165
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.136.1+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/g58ofrov/fabric-api-0.136.1%2B1.21.8.jar",
+      "sha1": "56a377bdbf4d83a90d6863ca91b4776f7f09a46b",
+      "size": 2269700
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.7.2+1.21.8.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/1S1kjZ9W/placeholder-api-2.7.2%2B1.21.8.jar",
+      "sha1": "f538eec8d6ec2e1af3c9e8ee73e4a4787abcd9cc",
+      "size": 263060
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-19.0.167-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/upGPG2WC/cloth-config-19.0.167-fabric.jar",
+      "sha1": "f62fda663cb7bb7a76ff154269ccb12d7d4617b3",
+      "size": 1149889
+    }
+  ],
+  "1.21.9": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sFfidWgd/sodium-fabric-0.7.3%2Bmc1.21.10.jar",
+      "sha1": "1c3ffa862d9fa4479abf67a88527907d60237248",
+      "size": 1676903
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.9.7+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/a98UkgML/iris-fabric-1.9.7%2Bmc1.21.10.jar",
+      "sha1": "f96d48791a372edb0fa3adfc80848c4f27eae737",
+      "size": 2717422
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.19.2+mc1.21.9.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/L1sSIxFm/lithium-fabric-0.19.2%2Bmc1.21.9.jar",
+      "sha1": "0f9b70bd70c14f293b76e90917dd7de78c47c073",
+      "size": 830020
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/bPLllEgi/ferritecore-8.1.0-fabric.jar",
+      "sha1": "fbc854f0a30657a0f8b4a5c79ce6580f3f8fbea9",
+      "size": 82450
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.13.7+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3y7bkspf/ImmediatelyFast-Fabric-1.13.7%2B1.21.10.jar",
+      "sha1": "46f859b4026f434bca07a0353cc3cc0250d2bda9",
+      "size": 304402
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.9.3-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/YkqoVa13/entityculling-fabric-1.9.3-mc1.21.10.jar",
+      "sha1": "db022121a0326fe346faa7ff2412a61758b91c0a",
+      "size": 481243
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-16.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/pYbFlVtR/modmenu-16.0.1.jar",
+      "sha1": "f49f423d397fa05218d0aede4e07cd878d6a81ea",
+      "size": 1083558
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.6+minecraft-1.21.9-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/UuDaIv5m/dynamic-fps-3.11.6%2Bminecraft-1.21.9-fabric.jar",
+      "sha1": "3042895b83be70beec30973c3c0bb7630e3894dc",
+      "size": 219705
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.9.2-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/Uv7uC5kA/skinlayers3d-fabric-1.9.2-mc1.21.10.jar",
+      "sha1": "91b899fabeda6102f76d00f0757498defc1019f3",
+      "size": 869804
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.9-3.0.7.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/8sbiz1lS/appleskin-fabric-mc1.21.9-3.0.7.jar",
+      "sha1": "a95d28e65583081b13e3c980690ee54042a5ed74",
+      "size": 1094185
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.9-2.29.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ULOi34Uh/MouseTweaks-fabric-mc1.21.9-2.29.jar",
+      "sha1": "e6816dd7a2f61deca930c6787a04b74afb91249f",
+      "size": 76252
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.10-v2.16.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/78RjC1gi/NoChatReports-FABRIC-1.21.10-v2.16.0.jar",
+      "sha1": "40d66a2d31c55d1f53bdbacb91802c789c62fc11",
+      "size": 249687
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.134.1+1.21.9.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar",
+      "sha1": "c1ccbf0f5d3aca7d86963677da71e700498c3c9b",
+      "size": 2290371
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.8.1+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/T5pDJV1K/placeholder-api-2.8.1%2B1.21.10.jar",
+      "sha1": "4950367323147265b272ad2156bf1a343db3f64c",
+      "size": 267926
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-20.0.168-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/437lpfdm/cloth-config-20.0.168-fabric.jar",
+      "sha1": "d074e87d5a09c7e5c0c348184716bd60e6e29e4a",
+      "size": 1151097
+    }
+  ],
+  "1.21.10": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.7.3+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/sFfidWgd/sodium-fabric-0.7.3%2Bmc1.21.10.jar",
+      "sha1": "1c3ffa862d9fa4479abf67a88527907d60237248",
+      "size": 1676903
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.9.7+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/a98UkgML/iris-fabric-1.9.7%2Bmc1.21.10.jar",
+      "sha1": "f96d48791a372edb0fa3adfc80848c4f27eae737",
+      "size": 2717422
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.20.1+mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/NsswKiwi/lithium-fabric-0.20.1%2Bmc1.21.10.jar",
+      "sha1": "7d44f5da9c690bbf1bd6d65c1acc81db5cf7f8c6",
+      "size": 835455
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-8.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/bPLllEgi/ferritecore-8.1.0-fabric.jar",
+      "sha1": "fbc854f0a30657a0f8b4a5c79ce6580f3f8fbea9",
+      "size": 82450
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.13.7+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3y7bkspf/ImmediatelyFast-Fabric-1.13.7%2B1.21.10.jar",
+      "sha1": "46f859b4026f434bca07a0353cc3cc0250d2bda9",
+      "size": 304402
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/wNoOoPMA/entityculling-fabric-1.12.3-mc1.21.10.jar",
+      "sha1": "0806044bd3e61308eac4b77cb78830461272640c",
+      "size": 1546221
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-16.0.1.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/pYbFlVtR/modmenu-16.0.1.jar",
+      "sha1": "f49f423d397fa05218d0aede4e07cd878d6a81ea",
+      "size": 1083558
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.6+minecraft-1.21.9-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/UuDaIv5m/dynamic-fps-3.11.6%2Bminecraft-1.21.9-fabric.jar",
+      "sha1": "3042895b83be70beec30973c3c0bb7630e3894dc",
+      "size": 219705
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/fulVKy3e/skinlayers3d-fabric-1.12.0-mc1.21.10.jar",
+      "sha1": "a342da0865afbf07616fc1bd6c46a5b6a402e937",
+      "size": 1913949
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc1.21.9-3.0.7.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/8sbiz1lS/appleskin-fabric-mc1.21.9-3.0.7.jar",
+      "sha1": "a95d28e65583081b13e3c980690ee54042a5ed74",
+      "size": 1094185
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc1.21.9-2.29.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/ULOi34Uh/MouseTweaks-fabric-mc1.21.9-2.29.jar",
+      "sha1": "e6816dd7a2f61deca930c6787a04b74afb91249f",
+      "size": 76252
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-1.21.10-v2.16.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/78RjC1gi/NoChatReports-FABRIC-1.21.10-v2.16.0.jar",
+      "sha1": "40d66a2d31c55d1f53bdbacb91802c789c62fc11",
+      "size": 249687
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.138.4+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tV4Gc0Zo/fabric-api-0.138.4%2B1.21.10.jar",
+      "sha1": "0345c20b71007521a25b393091adeb45328d7c57",
+      "size": 2375888
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-2.8.2+1.21.10.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/qxjzQ9xY/placeholder-api-2.8.2%2B1.21.10.jar",
+      "sha1": "bbdc920ecff993148cd6e81a208536132245ce40",
+      "size": 268662
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-20.0.168-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/437lpfdm/cloth-config-20.0.168-fabric.jar",
+      "sha1": "d074e87d5a09c7e5c0c348184716bd60e6e29e4a",
+      "size": 1151097
+    }
+  ],
   "1.21.11": [
     {
       "project": "AANobbMI",
       "title": "Sodium",
-      "file": "sodium-fabric-0.8.14+mc1.21.11.jar",
-      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/rkdTcxoT/sodium-fabric-0.8.14%2Bmc1.21.11.jar",
-      "sha1": "4a8733fe544168068d12fa94b2ab03e6c0c7bf91",
-      "size": 1909150
+      "file": "sodium-fabric-0.8.15+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/YDluZZCl/sodium-fabric-0.8.15%2Bmc1.21.11.jar",
+      "sha1": "16491ddd2d516aef2d1c59a018630883911e3ff4",
+      "size": 1915377
     },
     {
       "project": "YL57xq9U",
@@ -119,6 +1429,860 @@
       "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/H5PKdRcX/cloth-config-21.11.169-fabric.jar",
       "sha1": "306a8264fc7c76881689f112134676177d7d7a57",
       "size": 1149266
+    }
+  ],
+  "26.1": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.8.9+mc26.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/uGvVQBnw/sodium-fabric-0.8.9%2Bmc26.1.1.jar",
+      "sha1": "48b949ec71365788dfd4e89d489f7abd504aa709",
+      "size": 1810286
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.10.9+mc26.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/MwcLS51S/iris-fabric-1.10.9%2Bmc26.1.1.jar",
+      "sha1": "c30e04509a1b284372cb9037b07714d4223ae91a",
+      "size": 2803860
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.24.7+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar",
+      "sha1": "7959f418969ee8bfe50c0f21f352ed08b382f133",
+      "size": 912821
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.15.4+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/5zROBArX/ImmediatelyFast-Fabric-1.15.4%2B26.1.jar",
+      "sha1": "87bbbd24853f863bcb08cf0424daeb3485797430",
+      "size": 316342
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/kqX6zOWX/entityculling-fabric-1.12.3-mc26.1.jar",
+      "sha1": "2d1544308195670de5cca3287581f819f8d2ae93",
+      "size": 1523496
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-18.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ZJ6YTrMY/modmenu-18.0.2.jar",
+      "sha1": "8fa5f0c6e844f44bfd836197b680ee6ea0006bcd",
+      "size": 859999
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.7+minecraft-26.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/HV67Kt1R/dynamic-fps-3.11.7%2Bminecraft-26.1.0-fabric.jar",
+      "sha1": "2ed66a7f5cf81c8f4b17a551a1f7371ef99a45f7",
+      "size": 187418
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/gfW1eBmo/skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "sha1": "495b4ede6f07e5a97eaf50ecd11fb4307bde53f1",
+      "size": 1891194
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/zLlqqiTA/appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "sha1": "8100276373646b6740bf20be59e9d8ed7ba24579",
+      "size": 181584
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.1-2.31.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/EBIKCzuP/MouseTweaks-fabric-mc26.1-2.31.jar",
+      "sha1": "d81b34b76b8885f637e1a253810a78bee772a346",
+      "size": 75833
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/yvynJFdQ/NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "sha1": "4c7785c7de8231c1826fbf538fee665a0c776aba",
+      "size": 229298
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.155.5+26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86",
+      "size": 2521361
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.0.0+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/b3IPAHgB/placeholder-api-3.0.0%2B26.1.jar",
+      "sha1": "c1ce548549ec4517b9393985cefc65389e6f36d8",
+      "size": 254376
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-26.1.170.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/otcy0WYn/cloth-config-26.1.170.jar",
+      "sha1": "f04f0a97211de24f9a56ab75398d6f17263d2fa9",
+      "size": 1136217
+    }
+  ],
+  "26.1.1": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.8.9+mc26.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/uGvVQBnw/sodium-fabric-0.8.9%2Bmc26.1.1.jar",
+      "sha1": "48b949ec71365788dfd4e89d489f7abd504aa709",
+      "size": 1810286
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.10.9+mc26.1.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/MwcLS51S/iris-fabric-1.10.9%2Bmc26.1.1.jar",
+      "sha1": "c30e04509a1b284372cb9037b07714d4223ae91a",
+      "size": 2803860
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.24.7+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar",
+      "sha1": "7959f418969ee8bfe50c0f21f352ed08b382f133",
+      "size": 912821
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.15.4+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/5zROBArX/ImmediatelyFast-Fabric-1.15.4%2B26.1.jar",
+      "sha1": "87bbbd24853f863bcb08cf0424daeb3485797430",
+      "size": 316342
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/kqX6zOWX/entityculling-fabric-1.12.3-mc26.1.jar",
+      "sha1": "2d1544308195670de5cca3287581f819f8d2ae93",
+      "size": 1523496
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-18.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ZJ6YTrMY/modmenu-18.0.2.jar",
+      "sha1": "8fa5f0c6e844f44bfd836197b680ee6ea0006bcd",
+      "size": 859999
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.7+minecraft-26.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/HV67Kt1R/dynamic-fps-3.11.7%2Bminecraft-26.1.0-fabric.jar",
+      "sha1": "2ed66a7f5cf81c8f4b17a551a1f7371ef99a45f7",
+      "size": 187418
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/gfW1eBmo/skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "sha1": "495b4ede6f07e5a97eaf50ecd11fb4307bde53f1",
+      "size": 1891194
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/zLlqqiTA/appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "sha1": "8100276373646b6740bf20be59e9d8ed7ba24579",
+      "size": 181584
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.1-2.31.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/EBIKCzuP/MouseTweaks-fabric-mc26.1-2.31.jar",
+      "sha1": "d81b34b76b8885f637e1a253810a78bee772a346",
+      "size": 75833
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/yvynJFdQ/NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "sha1": "4c7785c7de8231c1826fbf538fee665a0c776aba",
+      "size": 229298
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.155.5+26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86",
+      "size": 2521361
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.0.0+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/b3IPAHgB/placeholder-api-3.0.0%2B26.1.jar",
+      "sha1": "c1ce548549ec4517b9393985cefc65389e6f36d8",
+      "size": 254376
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-26.1.170.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/otcy0WYn/cloth-config-26.1.170.jar",
+      "sha1": "f04f0a97211de24f9a56ab75398d6f17263d2fa9",
+      "size": 1136217
+    }
+  ],
+  "26.1.2": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.9.2+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/tZQ3jqnf/sodium-fabric-0.9.2%2Bmc26.1.2.jar",
+      "sha1": "d107b02081262e243e80559192a2de86007155d6",
+      "size": 1940135
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.11.4+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/sZbVsl2Q/iris-fabric-1.11.4%2Bmc26.1.2.jar",
+      "sha1": "6a345caf8850e38dccd076f984cf02d6ec39ed83",
+      "size": 2792203
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.24.7+mc26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar",
+      "sha1": "7959f418969ee8bfe50c0f21f352ed08b382f133",
+      "size": 912821
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.15.4+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/5zROBArX/ImmediatelyFast-Fabric-1.15.4%2B26.1.jar",
+      "sha1": "87bbbd24853f863bcb08cf0424daeb3485797430",
+      "size": 316342
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/kqX6zOWX/entityculling-fabric-1.12.3-mc26.1.jar",
+      "sha1": "2d1544308195670de5cca3287581f819f8d2ae93",
+      "size": 1523496
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-18.0.2.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ZJ6YTrMY/modmenu-18.0.2.jar",
+      "sha1": "8fa5f0c6e844f44bfd836197b680ee6ea0006bcd",
+      "size": 859999
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.7+minecraft-26.1.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/HV67Kt1R/dynamic-fps-3.11.7%2Bminecraft-26.1.0-fabric.jar",
+      "sha1": "2ed66a7f5cf81c8f4b17a551a1f7371ef99a45f7",
+      "size": 187418
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/gfW1eBmo/skinlayers3d-fabric-1.12.0-mc26.1.jar",
+      "sha1": "495b4ede6f07e5a97eaf50ecd11fb4307bde53f1",
+      "size": 1891194
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/zLlqqiTA/appleskin-fabric-mc26.1.2-3.0.10.jar",
+      "sha1": "8100276373646b6740bf20be59e9d8ed7ba24579",
+      "size": 181584
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.1-2.31.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/EBIKCzuP/MouseTweaks-fabric-mc26.1-2.31.jar",
+      "sha1": "d81b34b76b8885f637e1a253810a78bee772a346",
+      "size": 75833
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/yvynJFdQ/NoChatReports-FABRIC-MC26.1-v2.19.3.jar",
+      "sha1": "4c7785c7de8231c1826fbf538fee665a0c776aba",
+      "size": 229298
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.155.5+26.1.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86",
+      "size": 2521361
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.0.0+26.1.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/b3IPAHgB/placeholder-api-3.0.0%2B26.1.jar",
+      "sha1": "c1ce548549ec4517b9393985cefc65389e6f36d8",
+      "size": 254376
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-26.1.170.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/otcy0WYn/cloth-config-26.1.170.jar",
+      "sha1": "f04f0a97211de24f9a56ab75398d6f17263d2fa9",
+      "size": 1136217
+    }
+  ],
+  "26.2": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.9.2+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/xJZxADzI/sodium-fabric-0.9.2%2Bmc26.2.jar",
+      "sha1": "62a70961a5b3e06938e06ab5f2dc4c5a51cf3323",
+      "size": 1885572
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.11.4+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/gxZWWnKH/iris-fabric-1.11.4%2Bmc26.2.jar",
+      "sha1": "bd0b24731a94b8fe164531e6345718d30ab08ed2",
+      "size": 2821616
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.25.3+mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar",
+      "sha1": "435ad0289209bb72195e7a423756a03f5dfa5a9a",
+      "size": 912850
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.16.6+26.2.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/PzdmDwx6/ImmediatelyFast-Fabric-1.16.6%2B26.2.jar",
+      "sha1": "6b38eaad1e168843c278ced01b9b12ba60509dec",
+      "size": 108472
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/Ninn8CgH/entityculling-fabric-1.12.3-mc26.2.jar",
+      "sha1": "008e317e7bc5a022540b3bd99a51ed211c19c32f",
+      "size": 1525474
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-20.0.5.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/tYTaNv6M/modmenu-20.0.5.jar",
+      "sha1": "969992457c8ab4aeca8fa8a3bff5391c39cc277a",
+      "size": 858928
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.11+minecraft-26.2.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/Sv2umZQf/dynamic-fps-3.11.11%2Bminecraft-26.2.0-fabric.jar",
+      "sha1": "9da23813071eb74d1a15519d8ce5a9d1e0421005",
+      "size": 190167
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.2.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/BbFGRqfa/skinlayers3d-fabric-1.12.0-mc26.2.jar",
+      "sha1": "5ac1c61b8c143b55010a86538582131a01d7c575",
+      "size": 1893026
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.2-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/uo5bAN1Y/appleskin-fabric-mc26.2-3.0.10.jar",
+      "sha1": "03a635bae2c5a5e66825a35ff130242752054b32",
+      "size": 181627
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.2-2.31.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/jOiTBIaB/MouseTweaks-fabric-mc26.2-2.31.jar",
+      "sha1": "ad5b7e4ad6dc734152d41f05902b65aedb448d64",
+      "size": 75872
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.2-v2.20.5.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/HHDjKcBs/NoChatReports-FABRIC-MC26.2-v2.20.5.jar",
+      "sha1": "0ae35b482eec67e92f8c1d282d0bf986162fd474",
+      "size": 226061
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.161.2+26.2.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar",
+      "sha1": "8f9e9b7263127296ff1c607b3944138599ce9919",
+      "size": 2574552
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.1.0-beta.1+26.2.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/NDqH16LT/placeholder-api-3.1.0-beta.1%2B26.2.jar",
+      "sha1": "99b57ccc1d4323c4ef71887828dac25ce4ce2103",
+      "size": 254973
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-26.2.171.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/22sdCgYy/cloth-config-26.2.171.jar",
+      "sha1": "e9783ed95ab0b152b3aa3df8751c102e664f8573",
+      "size": 1136028
+    }
+  ],
+  "26.3": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.9.4+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/WpLMZKBh/sodium-fabric-0.9.4%2Bmc26.3.jar",
+      "sha1": "861d8a780378d6b4ee7aa0ec4b15a41ae8ef9d72",
+      "size": 1918734
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.12.3+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/fvZhQOqk/iris-fabric-1.12.3%2Bmc26.3.jar",
+      "sha1": "49a06bbc38247351712248fcca0609e3e408a7aa",
+      "size": 3233440
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.26.6+mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W9og9eYF/lithium-fabric-0.26.6%2Bmc26.3.jar",
+      "sha1": "c76412bbfb645652ca53e5d44c9419b431f18cd0",
+      "size": 924614
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.17.2+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/T5V2fmpY/ImmediatelyFast-Fabric-1.17.2%2B26.3.jar",
+      "sha1": "df87bab7c3c3ce47a512832272bff961ed8c3903",
+      "size": 107560
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/GhNW7PQ9/entityculling-fabric-1.12.3-mc26.3.jar",
+      "sha1": "c16a0d4d72857fe7a19dafc9aea51421d0ebe06d",
+      "size": 1525400
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-21.0.3.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/l3vdx2pJ/modmenu-21.0.3.jar",
+      "sha1": "fbab367242194b331a0b143e668a4bd6a0e30278",
+      "size": 864145
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.11+minecraft-26.3.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/czyFT0J7/dynamic-fps-3.11.11%2Bminecraft-26.3.0-fabric.jar",
+      "sha1": "dd0536ac827ea64e78748551a753f20a390d214c",
+      "size": 189665
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/Dt9uLOmM/skinlayers3d-fabric-1.12.0-mc26.3.jar",
+      "sha1": "06f985924f9aff15ce3c65b4fa70f262ad08eacf",
+      "size": 1892876
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.3-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar",
+      "sha1": "3d19e40c5f97186857db98e622c01c2cd0030497",
+      "size": 180194
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.3-2.31.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/LeMuMhLv/MouseTweaks-fabric-mc26.3-2.31.jar",
+      "sha1": "65c0f5588900e7ade476164ec4915bfab52c129a",
+      "size": 74569
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.3-v2.21.3.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/e3GIS0Ep/NoChatReports-FABRIC-MC26.3-v2.21.3.jar",
+      "sha1": "ff1da7f333f93dbe46db3f6784ea803e7baddcac",
+      "size": 226791
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.170.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+      "sha1": "da692dc95948b14896fa9b1dc1e16b6dcfeff7c9",
+      "size": 1838256
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.2.0+26.3.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/lXytLqWj/placeholder-api-3.2.0%2B26.3.jar",
+      "sha1": "4c455faa6333dbaef72cedbb91fe4a2a03176741",
+      "size": 254959
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-fabric-26.3.172.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/vlfDgGDj/cloth-config-fabric-26.3.172.jar",
+      "sha1": "83eca40de4d9fa74ea5c4963ac580493934480d3",
+      "size": 1135848
+    }
+  ],
+  "26.4": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.9.4+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+      "sha1": "db5d21e783f2cf8d8beaaca2e4e41acf39368463",
+      "size": 2228088
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.12.5+mc26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+      "sha1": "add77f9aecc9426eb8ed566d90115a2b88c672fa",
+      "size": 3358877
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.27.1+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/8yeb3Imo/lithium-fabric-0.27.1%2Bmc26.4.jar",
+      "sha1": "990e22075068ae96cbf3c2f4400fd8e1fc893f64",
+      "size": 926695
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.18.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/kzVmBemv/ImmediatelyFast-Fabric-1.18.1%2B26.4.1.jar",
+      "sha1": "662ecca6a95afd7de683572729116885022c63e9",
+      "size": 105395
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/kPeEL9g4/entityculling-fabric-1.12.3-mc26.4.jar",
+      "sha1": "e4125a71ac38e06a85d3bef9e2dc0f18558dbebb",
+      "size": 1525850
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-22.0.0-rc.3.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar",
+      "sha1": "631068e0ecc6f3f5a012dbb0f05ffcbf47bc7dd6",
+      "size": 897775
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.11+minecraft-26.4.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/OmooUgIq/dynamic-fps-3.11.11%2Bminecraft-26.4.0-fabric.jar",
+      "sha1": "5c71382973f91119f954e1cfffbf767e256a2e09",
+      "size": 189539
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/FkP6Rsat/skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "sha1": "6a93672a183da3e6832a0901bbd077c09a919a33",
+      "size": 1897375
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.4-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/isur8gjV/appleskin-fabric-mc26.4-3.0.10.jar",
+      "sha1": "0f3e7702a2300d5e1a62b1d7af318fe6f3c32a06",
+      "size": 180431
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.4-2.32.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/pzdze2tj/MouseTweaks-fabric-mc26.4-2.32.jar",
+      "sha1": "aea277ce9295e7ad93cc6430625113fd2eac0039",
+      "size": 75034
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.4-v2.22.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/WLLkkqgS/NoChatReports-FABRIC-MC26.4-v2.22.0.jar",
+      "sha1": "e736082a96763d4b241b235fac30f0a1c9aa5181",
+      "size": 225986
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.170.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+      "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312",
+      "size": 1846734
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.3.0+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/JQNA7QrS/placeholder-api-3.3.0%2B26.4.jar",
+      "sha1": "3abf549cfd0886e80ba4956faa4e04fa1ff09b28",
+      "size": 256414
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-fabric-26.4.173.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+      "sha1": "44656f1ca921a2847c18b8e4ae09cd5f6372b4c3",
+      "size": 1134145
+    }
+  ],
+  "26.4.1": [
+    {
+      "project": "AANobbMI",
+      "title": "Sodium",
+      "file": "sodium-fabric-0.9.4+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+      "sha1": "db5d21e783f2cf8d8beaaca2e4e41acf39368463",
+      "size": 2228088
+    },
+    {
+      "project": "YL57xq9U",
+      "title": "Iris",
+      "file": "iris-fabric-1.12.5+mc26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+      "sha1": "add77f9aecc9426eb8ed566d90115a2b88c672fa",
+      "size": 3358877
+    },
+    {
+      "project": "gvQqBUqZ",
+      "title": "Lithium",
+      "file": "lithium-fabric-0.27.1+mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/8yeb3Imo/lithium-fabric-0.27.1%2Bmc26.4.jar",
+      "sha1": "990e22075068ae96cbf3c2f4400fd8e1fc893f64",
+      "size": 926695
+    },
+    {
+      "project": "uXXizFIs",
+      "title": "FerriteCore",
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "size": 72677
+    },
+    {
+      "project": "5ZwdcRci",
+      "title": "ImmediatelyFast",
+      "file": "ImmediatelyFast-Fabric-1.18.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/kzVmBemv/ImmediatelyFast-Fabric-1.18.1%2B26.4.1.jar",
+      "sha1": "662ecca6a95afd7de683572729116885022c63e9",
+      "size": 105395
+    },
+    {
+      "project": "NNAgCjsB",
+      "title": "Entity Culling",
+      "file": "entityculling-fabric-1.12.3-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/kPeEL9g4/entityculling-fabric-1.12.3-mc26.4.jar",
+      "sha1": "e4125a71ac38e06a85d3bef9e2dc0f18558dbebb",
+      "size": 1525850
+    },
+    {
+      "project": "mOgUt4GM",
+      "title": "Mod Menu",
+      "file": "modmenu-22.0.0-rc.3.jar",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar",
+      "sha1": "631068e0ecc6f3f5a012dbb0f05ffcbf47bc7dd6",
+      "size": 897775
+    },
+    {
+      "project": "LQ3K71Q1",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-3.11.11+minecraft-26.4.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/OmooUgIq/dynamic-fps-3.11.11%2Bminecraft-26.4.0-fabric.jar",
+      "sha1": "5c71382973f91119f954e1cfffbf767e256a2e09",
+      "size": 189539
+    },
+    {
+      "project": "zV5r3pPn",
+      "title": "3D Skin Layers",
+      "file": "skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "url": "https://cdn.modrinth.com/data/zV5r3pPn/versions/FkP6Rsat/skinlayers3d-fabric-1.12.0-mc26.4.jar",
+      "sha1": "6a93672a183da3e6832a0901bbd077c09a919a33",
+      "size": 1897375
+    },
+    {
+      "project": "EsAfCjCV",
+      "title": "AppleSkin",
+      "file": "appleskin-fabric-mc26.4-3.0.10.jar",
+      "url": "https://cdn.modrinth.com/data/EsAfCjCV/versions/isur8gjV/appleskin-fabric-mc26.4-3.0.10.jar",
+      "sha1": "0f3e7702a2300d5e1a62b1d7af318fe6f3c32a06",
+      "size": 180431
+    },
+    {
+      "project": "aC3cM3Vq",
+      "title": "Mouse Tweaks",
+      "file": "MouseTweaks-fabric-mc26.4-2.32.jar",
+      "url": "https://cdn.modrinth.com/data/aC3cM3Vq/versions/pzdze2tj/MouseTweaks-fabric-mc26.4-2.32.jar",
+      "sha1": "aea277ce9295e7ad93cc6430625113fd2eac0039",
+      "size": 75034
+    },
+    {
+      "project": "qQyHxfxd",
+      "title": "No Chat Reports",
+      "file": "NoChatReports-FABRIC-MC26.4-v2.22.0.jar",
+      "url": "https://cdn.modrinth.com/data/qQyHxfxd/versions/WLLkkqgS/NoChatReports-FABRIC-MC26.4-v2.22.0.jar",
+      "sha1": "e736082a96763d4b241b235fac30f0a1c9aa5181",
+      "size": 225986
+    },
+    {
+      "project": "P7dR8mSH",
+      "title": "Fabric API",
+      "file": "fabric-api-0.170.1+26.4.1.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+      "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312",
+      "size": 1846734
+    },
+    {
+      "project": "eXts2L7r",
+      "title": "Text Placeholder API",
+      "file": "placeholder-api-3.3.0+26.4.jar",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/JQNA7QrS/placeholder-api-3.3.0%2B26.4.jar",
+      "sha1": "3abf549cfd0886e80ba4956faa4e04fa1ff09b28",
+      "size": 256414
+    },
+    {
+      "project": "9s6osm5g",
+      "title": "Cloth Config API",
+      "file": "cloth-config-fabric-26.4.173.jar",
+      "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+      "sha1": "44656f1ca921a2847c18b8e4ae09cd5f6372b4c3",
+      "size": 1134145
     }
   ]
 }

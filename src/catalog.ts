@@ -1,3 +1,5 @@
+import bundled from "./bundled.json"
+
 const CDN = "https://launchercontent.mojang.com"
 
 const byRelease = (files: Record<string, string>) => Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1, -".webp".length), url]))
@@ -43,7 +45,7 @@ export type Kind = "release" | "snapshot" | "old_beta" | "old_alpha"
 export type Loader = "Vanilla" | "Fabric" | "Quilt" | "NeoForge" | "Forge" | "Iceberg"
 export const LOADERS: Loader[] = ["Vanilla", "Fabric", "Quilt", "NeoForge", "Forge", "Iceberg"]
 
-const ICE = ["1.21.11"]
+const ICE = new Set(Object.keys(bundled))
 
 export const usual = (game: string, loader: Loader) => (loader === "Vanilla" ? game : `${game} ${loader}`)
 
@@ -122,7 +124,7 @@ export function buildCatalog(raw: Raw) {
     if (quilt.has(v.id)) loaders.push("Quilt")
     if (neo.has(v.id)) loaders.push("NeoForge")
     if (forge.has(v.id)) loaders.push("Forge")
-    if (ICE.includes(v.id)) loaders.push("Iceberg")
+    if (ICE.has(v.id)) loaders.push("Iceberg")
 
     const out: Version = { ...v, family: "", loaders }
 
