@@ -1,27 +1,32 @@
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import type { Pick } from "./app"
-import { LOADERS, type Loader, type Version } from "./catalog"
+import { LOADERS, usual, type Loader, type Version } from "./catalog"
 import { useGlide } from "./glide"
 import { Block, Blocks, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
+import { More } from "./more"
 import { Play, type Run } from "./play"
+import { Title } from "./title"
 import { Tune } from "./tune"
 
-export type Slot = Pick & { family: string, version: Version, versions: Version[] }
+export type Slot = Pick & { key: string, name: string, family: string, version: Version, versions: Version[] }
 
 type Props = {
   shelf: Slot[],
   pick: Slot,
   total: number,
   run?: Run,
-  onSelect: (family: string) => void,
+  onSelect: (key: string) => void,
   onVersion: (v: Version) => void,
   onLoader: (l: Loader) => void,
   onAll: () => void,
   onLaunch: () => void,
+  onRename: (name: string) => Promise<unknown>,
+  onDuplicate: () => Promise<string | undefined>,
+  onFresh: () => Promise<string | undefined>,
+  onFolder: () => void,
+  onDelete: () => void,
 }
-
-export const title = (p: Pick) => (p.loader === "Vanilla" ? p.id : `${p.id} ${p.loader}`)
 
 type StripProps = { selected: string, shelf: Slot[], onSelect: Props["onSelect"], onVersion: Props["onVersion"] }
 
@@ -46,16 +51,23 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
   return (
     <div className="strip" ref={root}>
       {shelf.map((p) => (
-        <div key={p.family} className="card" data-on={p.family === selected ? "" : undefined}>
-          <button className="face" aria-label={title(p)} aria-pressed={p.family === selected} onClick={() => onSelect(p.family)}>
+        <div key={p.key} className="card" data-on={p.key === selected ? "" : undefined}>
+          <button className="face" aria-label={p.name} aria-pressed={p.key === selected} onClick={() => onSelect(p.key)}>
             {p.version.art ? <img src={p.version.art.thumb} style={{ objectPosition: p.version.art.focus }} alt="" /> : <Mark />}
-            <span>
-              {p.id}
-              <LoaderIcon name={p.loader} />
-              {p.loader !== "Vanilla" && p.loader}
-            </span>
+            {p.name === usual(p.id, p.loader) ? (
+              <span>
+                {p.id}
+                <LoaderIcon name={p.loader} />
+                {p.loader !== "Vanilla" && p.loader}
+              </span>
+            ) : (
+              <span className="named">
+                <i>{p.name}</i>
+                <LoaderIcon name={p.loader} />
+              </span>
+            )}
           </button>
-          {p.family === selected && <Tune family={p.family} versions={p.versions} value={p.id} onChange={onVersion} />}
+          {p.key === selected && !p.instance && <Tune family={p.family} versions={p.versions} value={p.id} onChange={onVersion} />}
         </div>
       ))}
     </div>
@@ -63,22 +75,42 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
 
 }
 
-export function Home({ shelf, pick, total, run, onSelect, onVersion, onLoader, onAll, onLaunch }: Props) {
+export function Home({ shelf, pick, total, run, onSelect, onVersion, onLoader, onAll, onLaunch, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
 
   const { version } = pick
+  const [naming, setNaming] = useState<string>()
+  const plain = usual(pick.id, pick.loader)
+  const about = version.drop ?? version.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+
+  const settle = async (name?: string) => {
+
+    if (name !== undefined) await onRename(name)
+
+    setNaming((now) => (now === pick.key ? undefined : now))
+
+  }
 
   return (
     <main className="home">
       <section className="hero">
-        <h1>{title(pick)}</h1>
-        <p>{version.drop ?? version.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <Title key={pick.key} name={pick.name} usual={plain} editing={naming === pick.key} onEdit={() => setNaming(pick.key)} onDone={settle} />
+        <p>{pick.name === plain ? about : `${plain} · ${about}`}</p>
         <div className="actions">
           <Play pick={pick} run={run} onLaunch={onLaunch} />
-          <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />
+          {!pick.instance && <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />}
+          <More
+            key={pick.key}
+            own={!!pick.instance}
+            onRename={() => setNaming(pick.key)}
+            onDuplicate={() => onDuplicate().then(setNaming)}
+            onFresh={() => onFresh().then(setNaming)}
+            onFolder={onFolder}
+            onDelete={onDelete}
+          />
         </div>
       </section>
       <section className="shelf">
-        <Strip shelf={shelf} selected={pick.family} onSelect={onSelect} onVersion={onVersion} />
+        <Strip shelf={shelf} selected={pick.key} onSelect={onSelect} onVersion={onVersion} />
         <button className="card all" onClick={onAll} data-hint={`All ${total} versions`} aria-label={`All ${total} versions`}>
           <Blocks />
         </button>

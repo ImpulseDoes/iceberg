@@ -1,4 +1,4 @@
-import type { Art, Loader, Version } from "./catalog"
+import { usual, type Art, type Loader, type Version } from "./catalog"
 import { Arrow, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
 import { Play, type Run } from "./play"
@@ -21,7 +21,7 @@ type Props = {
 
 const SIZES = "((min-width: 1400px) or (min-height: 900px)) 1920px, 720px"
 const sources = (art: Art) => ({ src: art.thumb, srcSet: `${art.thumb} 720w, ${art.url} 1920w`, sizes: SIZES })
-const name = (i: Install) => (i.loader === "Vanilla" ? i.version.id : `${i.version.id} ${i.loader}`)
+const name = (i: Install) => usual(i.version.id, i.loader)
 
 export function Installed({ installs, picks, selected, run, tall, onPick, onView, onLaunch }: Props) {
 

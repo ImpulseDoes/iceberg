@@ -45,6 +45,8 @@ export const LOADERS: Loader[] = ["Vanilla", "Fabric", "Quilt", "NeoForge", "For
 
 const ICE = ["1.21.11"]
 
+export const usual = (game: string, loader: Loader) => (loader === "Vanilla" ? game : `${game} ${loader}`)
+
 export type Art = {
   url: string,
   thumb: string,

@@ -12,7 +12,7 @@ type Props<T extends string> = {
   glyph?: (v: T) => React.ReactNode,
 }
 
-export function Menu<T extends string>({ label, value, options, usable = options, note, onChange, icon, glyph }: Props<T>) {
+export function useMenu() {
 
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -21,7 +21,7 @@ export function Menu<T extends string>({ label, value, options, usable = options
 
     if (!open) return
 
-    root.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus()
+    root.current?.querySelector<HTMLElement>("[aria-checked=true], [role=menuitem]")?.focus()
 
     const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false)
 
@@ -46,7 +46,7 @@ export function Menu<T extends string>({ label, value, options, usable = options
 
       e.preventDefault()
 
-      const items = [...root.current!.querySelectorAll<HTMLElement>("[role=menuitemradio]:enabled")]
+      const items = [...root.current!.querySelectorAll<HTMLElement>("[role^=menuitem]:enabled")]
       const step = e.key === "ArrowDown" ? 1 : -1
 
       items[(items.indexOf(document.activeElement as HTMLElement) + step + items.length) % items.length].focus()
@@ -54,6 +54,14 @@ export function Menu<T extends string>({ label, value, options, usable = options
     }
 
   }
+
+  return { open, setOpen, root, keys }
+
+}
+
+export function Menu<T extends string>({ label, value, options, usable = options, note, onChange, icon, glyph }: Props<T>) {
+
+  const { open, setOpen, root, keys } = useMenu()
 
   return (
     <div className="menu" ref={root} onKeyDown={keys}>

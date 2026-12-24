@@ -14,6 +14,7 @@ type Props = {
   versions: Version[],
   loader: Loader,
   installed: boolean,
+  current?: string,
   onChange: () => void,
   onClose: () => void,
   onNotify: (text: string) => void,
@@ -24,7 +25,7 @@ const count = new Intl.NumberFormat("en", { notation: "compact", maximumFraction
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 const proper = (l: string) => (l === "optifine" ? "OptiFine" : LOADERS.find((x) => x.toLowerCase() === l) ?? l[0].toUpperCase() + l.slice(1))
 
-export function Project({ hit, kind, version, versions, loader, installed, onChange, onClose, onNotify }: Props) {
+export function Project({ hit, kind, version, versions, loader, installed, current, onChange, onClose, onNotify }: Props) {
 
   const [data, setData] = useState<{ full: Full, builds: Build[] }>()
   const [failed, setFailed] = useState(false)
@@ -99,7 +100,7 @@ export function Project({ hit, kind, version, versions, loader, installed, onCha
             <Arrow />
             {adding.length === 1 ? `Add ${adding[0].version_number}` : "Add to an instance"}
           </button>
-          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={adding} versions={versions} target={target} onChange={onChange} onNotify={onNotify} />
+          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={adding} versions={versions} target={target} current={current} onChange={onChange} onNotify={onNotify} />
         </>
       ) : (
         <>

@@ -15,6 +15,51 @@ export const Check = () => <Svg d="M3.5 9.5l3.5 3.5 7.5-8" size={16} />
 export const Search = () => <Svg d="M12 12l3.5 3.5M7.8 13a5.2 5.2 0 1 0 0-10.4 5.2 5.2 0 0 0 0 10.4z" />
 export const External = () => <Svg d="M7 4.5H4v9.5h9.5v-3M9.5 4h4.5v4.5M14 4L8 10" size={16} />
 
+const Line = ({ children }: { children: React.ReactNode }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {children}
+  </svg>
+)
+
+export const Pencil = () => (
+  <Line>
+    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4" />
+  </Line>
+)
+
+export const Copy = () => (
+  <Line>
+    <rect width="14" height="14" x="8" y="8" rx="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </Line>
+)
+
+export const Blank = () => (
+  <Line>
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M8 12h8M12 8v8" />
+  </Line>
+)
+
+export const Folder = () => (
+  <Line>
+    <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+  </Line>
+)
+
+export const Trash = () => (
+  <Line>
+    <path d="M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </Line>
+)
+
+export const Dots = () => (
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden>
+    <path className="side" d="M6 18h6v3.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 6 21.5zM15 18h6v3.5a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5zM24 18h6v3.5a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5z" />
+    <path d="M7.5 14h3a1.5 1.5 0 0 1 1.5 1.5V19H6v-3.5A1.5 1.5 0 0 1 7.5 14zM16.5 14h3a1.5 1.5 0 0 1 1.5 1.5V19h-6v-3.5a1.5 1.5 0 0 1 1.5-1.5zM25.5 14h3a1.5 1.5 0 0 1 1.5 1.5V19h-6v-3.5a1.5 1.5 0 0 1 1.5-1.5z" />
+  </svg>
+)
+
 export const Mark = ({ className = "mark", weight = 26 }: { className?: string, weight?: number }) => (
   <svg viewBox="96 27 320 489" className={className} fill="none" strokeWidth={weight} strokeMiterlimit="8" aria-hidden>
     <path className="tip" d="M126.4 191L232.92 52.52L302.52 143L325.6 113L385.6 191Z" />

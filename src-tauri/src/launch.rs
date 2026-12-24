@@ -37,6 +37,10 @@ static BUSY: AtomicBool = AtomicBool::new(false);
 
 struct Busy;
 
+pub fn busy() -> bool {
+    BUSY.load(SeqCst)
+}
+
 impl Drop for Busy {
     fn drop(&mut self) {
         BUSY.store(false, SeqCst);
@@ -466,7 +470,7 @@ fn visible(_: u32) -> bool {
 }
 
 #[tauri::command]
-pub async fn launch(app: tauri::AppHandle, game: String, loader: String, tell: Channel<Step>) -> Result<(), String> {
+pub async fn launch(app: tauri::AppHandle, game: String, loader: String, instance: Option<String>, tell: Channel<Step>) -> Result<(), String> {
 
     if loader != "Iceberg" {
         return Err("Only Iceberg can launch for now.".into());
@@ -492,7 +496,7 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, tell: C
         let settings = settings::read(&root);
         let session = session(&app)?;
         let roots = Roots { theirs: official(&app)?, ours: root.clone() };
-        let folder = instances::pick(&root.join("instances"), &game, &loader)?;
+        let folder = instances::pick(&root.join("instances"), instance.as_deref(), &game, &loader)?;
 
         let open = || -> Result<(Child, Vec<File>), String> {
 

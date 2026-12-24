@@ -3,11 +3,12 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Backdrop } from "./backdrop"
 import { Browse } from "./browse"
-import { buildCatalog, groupFamilies, LOADERS, type Loader, type Raw, type Version } from "./catalog"
+import { buildCatalog, groupFamilies, LOADERS, usual, type Loader, type Raw, type Version } from "./catalog"
 import { Hint } from "./hint"
 import { Home, type Slot } from "./home"
 import type { Install } from "./installed"
 import { Close, Gear, Mark, Maximize, Minimize } from "./icons"
+import { chosen, type Instance } from "./modrinth"
 import type { Run, Step } from "./play"
 import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
 import { Profile, useProfile, Who } from "./profile"
@@ -17,6 +18,7 @@ import { Versions } from "./versions"
 export type Pick = {
   id: string,
   loader: Loader,
+  instance?: string,
 }
 
 type Saved = {
@@ -130,10 +132,13 @@ export function App() {
   const versions = useMemo(() => (raw ? buildCatalog(raw).versions : []), [raw])
   const byId = useMemo(() => new Map(versions.map((v) => [v.id, v])), [versions])
   const [found, setFound] = useState<{ game: string, loader: Loader }[]>([])
+  const [instances, setInstances] = useState<Instance[]>()
 
-  const look = useCallback(() => {
+  const look = useCallback(async () => {
 
     invoke<typeof found>("installed").then(setFound, () => { })
+
+    await invoke<Instance[]>("instances").then(setInstances, () => setInstances((known) => known ?? []))
 
   }, [])
 
@@ -156,41 +161,54 @@ export function App() {
 
   const shelf = useMemo<Slot[]>(() => {
 
-    const slot = (family: string, newest: Version, all: Version[]): Slot => {
+    const all = instances ?? []
+
+    const slot = (family: string, newest: Version, choice: Version[]): Slot => {
 
       const pick = saved?.picks[family]
       const version = (pick && byId.get(pick.id)) ?? newest
       const loader = pick && version.loaders.includes(pick.loader) ? pick.loader : defaultLoader(version, prefs?.loader)
-      const versions = all.includes(version) ? all : [...all, version].sort((a, b) => +b.date - +a.date)
+      const versions = choice.includes(version) ? choice : [...choice, version].sort((a, b) => +b.date - +a.date)
+      const name = chosen(all, { game: version.id, loader })?.name ?? usual(version.id, loader)
 
-      return { id: version.id, loader, family, version, versions }
+      return { key: family, name, id: version.id, loader, family, version, versions }
 
     }
+
+    const own = all.flatMap((i): Slot[] => {
+
+      const version = i.own && byId.get(i.game)
+
+      return version ? [{ key: `#${i.id}`, name: i.name, instance: i.id, id: i.game, loader: i.loader, family: version.family, version, versions: [] }] : []
+
+    })
+
+    const join = (cards: Slot[]) => [...cards.flatMap((c) => [c, ...own.filter((o) => o.family === c.family)]), ...own.filter((o) => !cards.some((c) => c.family === o.family))]
 
     const cards = groupFamilies(versions.filter((v) => v.kind === "release")).map((f) => slot(f.name, f.versions[0], f.versions))
     const extra = saved && !cards.some((c) => c.family === saved.selected) && byId.get(saved.picks[saved.selected]?.id)
 
-    if (!extra) return cards
+    if (!extra) return join(cards)
 
     const siblings = versions.filter((v) => v.family === extra.family && v.kind === extra.kind)
 
-    return [...cards, slot(extra.family, extra, siblings)].sort((a, b) => +b.version.date - +a.version.date)
+    return join([...cards, slot(extra.family, extra, siblings)].sort((a, b) => +b.version.date - +a.version.date))
 
-  }, [saved, versions, byId, prefs?.loader])
+  }, [saved, versions, byId, instances, prefs?.loader])
 
-  const pick = shelf.find((c) => c.family === saved?.selected) ?? shelf[0]
+  const pick = instances && (shelf.find((c) => c.key === saved?.selected) ?? shelf[0])
 
-  const save = (s: Saved) => {
+  useEffect(() => {
 
-    setSaved(s)
+    if (!saved) return
 
     try {
 
-      localStorage.setItem(KEY, JSON.stringify(s))
+      localStorage.setItem(KEY, JSON.stringify(saved))
 
     } catch { }
 
-  }
+  }, [saved])
 
   const notify = (text: string) => {
 
@@ -201,14 +219,14 @@ export function App() {
 
   }
 
-  const select = (family: string, next?: Pick) => save({ selected: family, picks: next ? { ...saved?.picks, [family]: next } : { ...saved?.picks } })
+  const select = (key: string, next?: Pick) => setSaved((old) => ({ selected: key, picks: next ? { ...old?.picks, [key]: next } : { ...old?.picks } }))
 
-  const setLoader = (loader: Loader) => select(pick.family, { id: pick.id, loader })
+  const setLoader = (loader: Loader) => pick && select(pick.family, { id: pick.id, loader })
 
   const choose = (v: Version) => {
 
-    const { loader: wanted } = shelf.find((c) => c.family === v.family) ?? pick
-    const loader = v.loaders.includes(wanted) ? wanted : defaultLoader(v, prefs?.loader)
+    const wanted = (shelf.find((c) => c.family === v.family) ?? pick)?.loader
+    const loader = wanted && v.loaders.includes(wanted) ? wanted : defaultLoader(v, prefs?.loader)
 
     select(v.family, { id: v.id, loader })
     setPage("Home")
@@ -217,16 +235,68 @@ export function App() {
 
   const take = (i: Install) => select(i.version.family, { id: i.version.id, loader: i.loader })
 
-  const launch = async ({ id, loader }: Pick) => {
+  const manage = async <T,>(job: () => Promise<T>) => {
+
+    try {
+
+      return await job()
+
+    } catch (e) {
+
+      notify(String(e))
+
+    }
+
+  }
+
+  const own = async (p: Slot) => p.instance ?? (await invoke<Instance>("default_instance", { game: p.id, loader: p.loader })).id
+
+  const show = async ({ id }: Instance) => {
+
+    await look()
+    select(`#${id}`)
+
+    return `#${id}`
+
+  }
+
+  const rename = (p: Slot, name: string) => manage(async () => {
+
+    await invoke("rename_instance", { id: await own(p), name })
+    await look()
+
+  })
+
+  const duplicate = (p: Slot) => manage(async () => {
+
+    notify(`Duplicating ${p.name}`)
+
+    return show(await invoke<Instance>("duplicate_instance", { id: await own(p), name: `${p.name} copy` }))
+
+  })
+
+  const fresh = (p: Slot) => manage(async () => show(await invoke<Instance>("create_instance", { name: `New ${usual(p.id, p.loader)}`, game: p.id, loader: p.loader })))
+  const reveal = (p: Slot) => manage(async () => invoke("open_instance", { id: await own(p) }))
+
+  const remove = (p: Slot) => manage(async () => {
+
+    await invoke("delete_instance", { id: p.instance })
+    select(p.family)
+    notify(`${p.name} is in the Recycle Bin`)
+    await look()
+
+  })
+
+  const launch = async ({ id, loader, instance }: Pick) => {
 
     if (loader !== "Iceberg") return notify("Only Iceberg can launch for now. It runs on 1.21.11.")
     if (run) return notify("The game is already running.")
 
-    const tell = new Channel<Step>((step) => setRun({ id, loader, ...step }))
+    const tell = new Channel<Step>((step) => setRun({ id, loader, instance, ...step }))
 
-    setRun({ id, loader, stage: "Checking", percent: null })
+    setRun({ id, loader, instance, stage: "Checking", percent: null })
 
-    await invoke("launch", { game: id, loader, tell }).catch((e) => notify(String(e)))
+    await invoke("launch", { game: id, loader, instance, tell }).catch((e) => notify(String(e)))
 
     setRun(undefined)
     look()
@@ -284,6 +354,11 @@ export function App() {
               onLoader={setLoader}
               onAll={() => setPage("Versions")}
               onLaunch={() => launch(pick)}
+              onRename={(name) => rename(pick, name)}
+              onDuplicate={() => duplicate(pick)}
+              onFresh={() => fresh(pick)}
+              onFolder={() => reveal(pick)}
+              onDelete={() => remove(pick)}
             />
           )}
           {page === "Versions" && (
@@ -302,7 +377,7 @@ export function App() {
               }}
             />
           )}
-          {page === "Browse" && <Browse version={pick.version} versions={versions} loader={pick.loader} onLoader={setLoader} onNotify={notify} />}
+          {page === "Browse" && <Browse version={pick.version} versions={versions} loader={pick.loader} instance={pick.instance} instances={instances} onLoader={setLoader} onChange={look} onNotify={notify} />}
         </>
       ) : (
         <main className="wait">

@@ -28,11 +28,14 @@ type Props = {
   version: Version,
   versions: Version[],
   loader: Loader,
+  instance?: string,
+  instances: Instance[],
   onLoader: (l: Loader) => void,
+  onChange: () => void,
   onNotify: (text: string) => void,
 }
 
-export function Browse({ version, versions, loader: picked, onLoader, onNotify }: Props) {
+export function Browse({ version, versions, loader: picked, instance, instances, onLoader, onChange, onNotify }: Props) {
 
   const [type, setType] = useState<Kind>("mod")
   const [query, setQuery] = useState("")
@@ -41,29 +44,14 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState<Hit>()
-  const [instances, setInstances] = useState<Instance[]>([])
   const close = useCallback(() => setOpen(undefined), [])
   const loader = picked === "Vanilla" && type !== "resourcepack" ? (version.loaders[1] ?? picked) : picked
   const unsupported = type === "mod" && loader === "Vanilla"
   const target = { game: version.id, loader }
-  const own = new Set(chosen(instances, target)?.content.map((c) => c.project))
+  const mine = chosen(instances, target, instance)
+  const own = new Set(mine?.content.map((c) => c.project))
 
   const badge = (project: string) => (bundles(project, target) ? "Bundled" : own.has(project) && "Installed")
-
-  const look = useCallback(() => {
-
-    invoke<Instance[]>("instances").then(setInstances, () => { })
-
-  }, [])
-
-  useEffect(() => {
-
-    look()
-    addEventListener("focus", look)
-
-    return () => removeEventListener("focus", look)
-
-  }, [look])
 
   useEffect(() => {
 
@@ -151,7 +139,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
           <Search />
           <input value={query} onChange={(e) => (setQuery(e.target.value), setOffset(0))} placeholder={`Search Modrinth for ${version.id}`} spellCheck={false} />
         </label>
-        {type === "mod" && !unsupported && <Menu label="Mod loader" value={loader} options={MODDED} usable={version.loaders} note={`not on ${version.id}`} onChange={(l) => (onLoader(l), reset())} glyph={(l) => <LoaderIcon name={l} />} />}
+        {type === "mod" && !unsupported && !instance && <Menu label="Mod loader" value={loader} options={MODDED} usable={version.loaders} note={`not on ${version.id}`} onChange={(l) => (onLoader(l), reset())} glyph={(l) => <LoaderIcon name={l} />} />}
       </div>
       <div className="results">
         {unsupported ? (
@@ -192,7 +180,7 @@ export function Browse({ version, versions, loader: picked, onLoader, onNotify }
           </>
         )}
       </div>
-      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} installed={own.has(open.project_id)} onChange={look} onClose={close} onNotify={onNotify} />}</Suspense>
+      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} installed={own.has(open.project_id)} current={mine?.id} onChange={onChange} onClose={close} onNotify={onNotify} />}</Suspense>
     </main>
   )
 }

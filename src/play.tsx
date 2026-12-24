@@ -9,7 +9,7 @@ export type Run = Step & Pick
 
 export function Play({ pick, run, onLaunch }: { pick: Pick, run?: Run, onLaunch: () => void }) {
 
-  const mine = run?.id === pick.id && run.loader === pick.loader ? run : undefined
+  const mine = run?.id === pick.id && run.loader === pick.loader && run.instance === pick.instance ? run : undefined
   const loading = mine?.stage === "Downloading"
 
   return (

@@ -1,4 +1,7 @@
-use crate::home::{home, store};
+use crate::{
+    home::{home, store},
+    launch,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha512};
 use std::{
@@ -12,6 +15,8 @@ use std::{
 const CDN: &str = "https://cdn.modrinth.com/";
 const ICE: &[u8] = include_bytes!("../../src/vendor/ice/ice.jar");
 const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
+const FRESH: [&str; 5] = [".fabric", "logs", "crash-reports", "launch.log", "instance.json"];
+const LONGEST: usize = 48;
 
 static GATE: Mutex<()> = Mutex::new(());
 
@@ -32,6 +37,8 @@ pub struct Instance {
     name: String,
     game: String,
     loader: String,
+    #[serde(default)]
+    own: bool,
     #[serde(default)]
     content: Vec<Content>,
 }
@@ -111,14 +118,23 @@ pub fn folders(root: &Path) -> Vec<(PathBuf, String)> {
     list(root).into_iter().map(|i| (root.join(i.id), i.game)).collect()
 }
 
-fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance, String> {
+fn usual(game: &str, loader: &str) -> String {
+    if loader == "Vanilla" { game.into() } else { format!("{game} {loader}") }
+}
 
-    let name = name.trim();
-    let slug = slug(name);
+fn named(name: &str, game: &str, loader: &str) -> String {
 
-    if name.is_empty() {
-        return Err("Give the instance a name.".into());
+    let name: String = name.split_whitespace().collect::<Vec<_>>().join(" ").chars().filter(|c| !c.is_control()).take(LONGEST).collect();
+
+    match name.trim() {
+        "" => usual(game, loader),
+        name => name.into(),
     }
+}
+
+fn claim(root: &Path, name: &str) -> Result<String, String> {
+
+    let slug = slug(name);
 
     fs::create_dir_all(root).map_err(|e| e.to_string())?;
 
@@ -127,22 +143,137 @@ fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance,
         let id = if n == 1 { slug.clone() } else { format!("{slug}-{n}") };
 
         match fs::create_dir(root.join(&id)) {
-            Ok(()) => {
-
-                let instance = Instance { id, name: name.into(), game: game.into(), loader: loader.into(), content: Vec::new() };
-
-                write(root, &instance)?;
-
-                equip(&root.join(&instance.id), loader)?;
-
-                return Ok(instance);
-            }
+            Ok(()) => return Ok(id),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(format!("Could not create the instance: {e}")),
         }
     }
 
     unreachable!()
+}
+
+fn create(root: &Path, name: &str, game: &str, loader: &str) -> Result<Instance, String> {
+
+    let name = named(name, game, loader);
+    let own = name != usual(game, loader) || standard(root, game, loader).is_some();
+    let instance = Instance { id: claim(root, &name)?, name, game: game.into(), loader: loader.into(), own, content: Vec::new() };
+
+    write(root, &instance)?;
+    equip(&root.join(&instance.id), loader)?;
+
+    Ok(instance)
+}
+
+fn standard(root: &Path, game: &str, loader: &str) -> Option<Instance> {
+
+    let id = slug(&usual(game, loader));
+    let fitting: Vec<_> = list(root).into_iter().filter(|i| !i.own && i.game == game && i.loader == loader).collect();
+
+    fitting.iter().find(|i| i.id == id).or(fitting.first()).cloned()
+}
+
+fn default(root: &Path, game: &str, loader: &str) -> Result<Instance, String> {
+
+    match standard(root, game, loader) {
+        Some(known) => Ok(known),
+        None => create(root, "", game, loader),
+    }
+}
+
+fn rename(root: &Path, id: &str, name: &str) -> Result<Instance, String> {
+
+    let old = read(root, id)?;
+    let instance = Instance { name: named(name, &old.game, &old.loader), ..old };
+
+    write(root, &instance)?;
+
+    Ok(instance)
+}
+
+fn copy(from: &Path, to: &Path, skip: &[&str]) -> std::io::Result<()> {
+
+    fs::create_dir_all(to)?;
+
+    for entry in fs::read_dir(from)? {
+
+        let entry = entry?;
+        let name = entry.file_name();
+
+        if skip.iter().any(|s| name == *s) {
+            continue;
+        }
+
+        if entry.path().is_dir() {
+            copy(&entry.path(), &to.join(name), &[])?;
+        } else {
+            fs::copy(entry.path(), to.join(name))?;
+        }
+    }
+
+    Ok(())
+}
+
+fn duplicate(root: &Path, id: &str, name: &str) -> Result<Instance, String> {
+
+    let old = read(root, id)?;
+    let name = named(name, &old.game, &old.loader);
+    let copied = Instance { id: claim(root, &name)?, name, own: true, ..old };
+    let folder = root.join(&copied.id);
+
+    if let Err(e) = copy(&root.join(id), &folder, &FRESH).map_err(|e| e.to_string()).and_then(|_| write(root, &copied)) {
+
+        let _ = fs::remove_dir_all(&folder);
+
+        return Err(format!("Could not duplicate the instance: {e}"));
+    }
+
+    Ok(copied)
+}
+
+fn discard(root: &Path, id: &str, bin: &dyn Fn(&Path) -> Result<(), String>) -> Result<(), String> {
+
+    let instance = read(root, id)?;
+
+    if !instance.own {
+        return Err("Iceberg needs this instance for its version.".into());
+    }
+
+    let folder = root.join(id);
+    let aside = root.join(format!("{id}.old"));
+
+    fs::rename(&folder, &aside).and_then(|_| fs::rename(&aside, &folder)).map_err(|_| format!("Something is still using {}. Close it and try again.", instance.name))?;
+
+    bin(&folder)?;
+
+    if folder.join("instance.json").exists() {
+        return Err(format!("Could not delete {}.", instance.name));
+    }
+
+    Ok(())
+}
+
+#[cfg(windows)]
+fn recycle(folder: &Path) -> Result<(), String> {
+
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::UI::Shell::{SHFileOperationW, FOF_ALLOWUNDO, FOF_NOCONFIRMATION, FOF_NOERRORUI, FOF_SILENT, FOF_WANTNUKEWARNING, FO_DELETE, SHFILEOPSTRUCTW};
+
+    let path: Vec<u16> = folder.as_os_str().encode_wide().map(|c| if c == u16::from(b'/') { u16::from(b'\\') } else { c }).chain([0, 0]).collect();
+    let mut job: SHFILEOPSTRUCTW = unsafe { std::mem::zeroed() };
+
+    job.wFunc = FO_DELETE;
+    job.pFrom = path.as_ptr();
+    job.fFlags = (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT | FOF_WANTNUKEWARNING) as u16;
+
+    match unsafe { SHFileOperationW(&mut job) } {
+        0 => Ok(()),
+        code => Err(format!("Windows could not move it to the Recycle Bin (error {code}).")),
+    }
+}
+
+#[cfg(not(windows))]
+fn recycle(folder: &Path) -> Result<(), String> {
+    fs::remove_dir_all(folder).map_err(|e| e.to_string())
 }
 
 fn equip(folder: &Path, loader: &str) -> Result<(), String> {
@@ -157,16 +288,18 @@ fn equip(folder: &Path, loader: &str) -> Result<(), String> {
     fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ICE)).map_err(|e| format!("Could not add Ice: {e}"))
 }
 
-pub fn pick(root: &Path, game: &str, loader: &str) -> Result<PathBuf, String> {
+pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<PathBuf, String> {
 
-    let name = format!("{game} {loader}");
-    let fitting: Vec<_> = list(root).into_iter().filter(|i| i.game == game && i.loader == loader).collect();
-    let known = fitting.iter().find(|i| i.id == slug(&name)).or(fitting.first()).map(|i| i.id.clone());
+    let instance = match id {
+        Some(id) => read(root, id)?,
+        None => default(root, game, loader)?,
+    };
 
-    let folder = root.join(match known {
-        Some(id) => id,
-        None => create(root, &name, game, loader)?.id,
-    });
+    if instance.game != game || instance.loader != loader {
+        return Err(format!("{} is made for {}.", instance.name, usual(&instance.game, &instance.loader)));
+    }
+
+    let folder = root.join(instance.id);
 
     equip(&folder, loader)?;
 
@@ -295,35 +428,70 @@ pub fn instances(app: tauri::AppHandle) -> Result<Vec<Instance>, String> {
     Ok(list(&home(&app)?.join("instances")))
 }
 
+async fn alone<T: Send + 'static>(app: tauri::AppHandle, job: impl FnOnce(&Path) -> Result<T, String> + Send + 'static) -> Result<T, String> {
+
+    tauri::async_runtime::spawn_blocking(move || {
+
+        let _gate = gate();
+
+        job(&home(&app)?.join("instances"))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
-pub fn create_instance(app: tauri::AppHandle, name: String, game: String, loader: String) -> Result<Instance, String> {
-    create(&home(&app)?.join("instances"), &name, &game, &loader)
+pub async fn create_instance(app: tauri::AppHandle, name: String, game: String, loader: String) -> Result<Instance, String> {
+    alone(app, move |root| create(root, &name, &game, &loader)).await
+}
+
+#[tauri::command]
+pub async fn default_instance(app: tauri::AppHandle, game: String, loader: String) -> Result<Instance, String> {
+    alone(app, move |root| default(root, &game, &loader)).await
+}
+
+#[tauri::command]
+pub async fn rename_instance(app: tauri::AppHandle, id: String, name: String) -> Result<Instance, String> {
+    alone(app, move |root| rename(root, &id, &name)).await
+}
+
+#[tauri::command]
+pub async fn duplicate_instance(app: tauri::AppHandle, id: String, name: String) -> Result<Instance, String> {
+
+    if launch::busy() {
+        return Err("Close the game before you duplicate an instance.".into());
+    }
+
+    alone(app, move |root| duplicate(root, &id, &name)).await
+}
+
+#[tauri::command]
+pub async fn delete_instance(app: tauri::AppHandle, id: String) -> Result<(), String> {
+
+    if launch::busy() {
+        return Err("Close the game before you delete an instance.".into());
+    }
+
+    alone(app, move |root| discard(root, &id, &recycle)).await
+}
+
+#[tauri::command]
+pub fn open_instance(app: tauri::AppHandle, id: String) -> Result<(), String> {
+
+    let root = home(&app)?.join("instances");
+    let instance = read(&root, &id)?;
+
+    tauri_plugin_opener::open_path(root.join(instance.id), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub async fn add_content(app: tauri::AppHandle, id: String, items: Vec<Download>) -> Result<Instance, String> {
-
-    tauri::async_runtime::spawn_blocking(move || {
-
-        let _gate = gate();
-
-        add(&home(&app)?.join("instances"), &id, items, CDN)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    alone(app, move |root| add(root, &id, items, CDN)).await
 }
 
 #[tauri::command]
 pub async fn remove_content(app: tauri::AppHandle, id: String, project: String) -> Result<Instance, String> {
-
-    tauri::async_runtime::spawn_blocking(move || {
-
-        let _gate = gate();
-
-        remove(&home(&app)?.join("instances"), &id, &project)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    alone(app, move |root| remove(root, &id, &project)).await
 }
 
 #[cfg(test)]
@@ -413,14 +581,75 @@ mod tests {
         create(&root, "ours", "1.21.11", "Iceberg").unwrap();
         create(&root, "plain", "1.21.11", "Fabric").unwrap();
 
+        let ours = || pick(&root, Some("ours"), "1.21.11", "Iceberg");
+
         assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
         assert!(ICE.starts_with(b"PK") && !root.join("plain/mods").exists());
 
         fs::write(root.join("ours/mods/ice.jar"), "old").unwrap();
 
-        assert_eq!(pick(&root, "1.21.11", "Iceberg").unwrap(), root.join("ours"));
+        assert_eq!(ours().unwrap(), root.join("ours"));
         assert_eq!(fs::read(root.join("ours/mods/ice.jar")).unwrap(), ICE);
-        assert_eq!(pick(&root, "1.21.11", "Quilt").unwrap(), root.join("1.21.11-quilt"));
+        assert_eq!(pick(&root, None, "1.21.11", "Iceberg").unwrap(), root.join("1.21.11-iceberg"));
+        assert_eq!(pick(&root, None, "1.21.11", "Iceberg").unwrap(), root.join("1.21.11-iceberg"));
+        assert_eq!(pick(&root, None, "1.21.11", "Vanilla").unwrap(), root.join("1.21.11"));
+        assert!(pick(&root, Some("ours"), "1.21.11", "Fabric").is_err() && pick(&root, Some("../ours"), "1.21.11", "Iceberg").is_err());
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn renames_duplicates_and_deletes() {
+
+        let root = root("manage");
+        let main = default(&root, "1.21.11", "Iceberg").unwrap();
+
+        assert_eq!((main.name.as_str(), main.own), ("1.21.11 Iceberg", false));
+        assert_eq!(rename(&root, &main.id, "  Main   1.21.11 ").unwrap().name, "Main 1.21.11");
+        assert_eq!(default(&root, "1.21.11", "Iceberg").unwrap(), read(&root, &main.id).unwrap());
+
+        fs::create_dir_all(root.join("1.21.11-iceberg/saves/World")).unwrap();
+        fs::create_dir_all(root.join("1.21.11-iceberg/logs")).unwrap();
+        fs::write(root.join("1.21.11-iceberg/saves/World/level.dat"), "world").unwrap();
+
+        let copied = duplicate(&root, &main.id, "PvP").unwrap();
+
+        assert_eq!((copied.id.as_str(), copied.own), ("pvp", true));
+        assert_eq!(fs::read_to_string(root.join("pvp/saves/World/level.dat")).unwrap(), "world");
+        assert!(root.join("pvp/mods/ice.jar").exists() && !root.join("pvp/logs").exists());
+        assert_eq!(duplicate(&root, "pvp", "PvP").unwrap().id, "pvp-2");
+        assert_eq!(list(&root).len(), 3);
+
+        let bin = |folder: &Path| fs::remove_dir_all(folder).map_err(|e| e.to_string());
+
+        assert!(discard(&root, &main.id, &bin).is_err() && discard(&root, "nothing", &bin).is_err());
+
+        #[cfg(windows)]
+        {
+
+            let held = fs::File::open(root.join("pvp/mods/ice.jar")).unwrap();
+
+            assert!(discard(&root, "pvp", &bin).is_err() && root.join("pvp/instance.json").exists());
+            drop(held);
+        }
+
+        discard(&root, "pvp", &bin).unwrap();
+        assert!(!root.join("pvp").exists() && root.join("pvp-2").exists());
+        assert_eq!(rename(&root, &main.id, " ").unwrap().name, "1.21.11 Iceberg");
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(windows)]
+    #[ignore = "puts a folder in the real Recycle Bin"]
+    fn recycles() {
+
+        let root = root("iceberg-bin-check");
+
+        create(&root, "Bin check", "1.21.11", "Fabric").unwrap();
+        discard(&root, "bin-check", &recycle).unwrap();
+        assert!(!root.join("bin-check").exists());
 
         fs::remove_dir_all(root).unwrap();
     }

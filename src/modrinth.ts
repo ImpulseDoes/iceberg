@@ -1,5 +1,5 @@
 import bundled from "./bundled.json"
-import type { Loader, Version } from "./catalog"
+import { usual, type Loader, type Version } from "./catalog"
 
 const API = "https://api.modrinth.com/v2"
 const IRIS = { project_id: "YL57xq9U", version_id: null, dependency_type: "required" }
@@ -64,6 +64,7 @@ export type Instance = {
   name: string,
   game: string,
   loader: Loader,
+  own: boolean,
   content: Content[],
 }
 
@@ -86,10 +87,12 @@ const accepted = (loader: Loader) => (loader === "Quilt" ? ["quilt", "fabric"] :
 
 export const bundles = (project: string, { game, loader }: Target) => loader === "Iceberg" && !!BUNDLED[game]?.some((b) => b.project === project)
 
-export function chosen(instances: Instance[], { game, loader }: Target) {
+export function chosen(instances: Instance[], { game, loader }: Target, instance?: string) {
 
-  const id = `${game} ${loader}`.toLowerCase().replace(/[^a-z0-9.]+/g, "-")
-  const fitting = instances.filter((i) => i.game === game && i.loader === loader)
+  if (instance) return instances.find((i) => i.id === instance)
+
+  const id = usual(game, loader).toLowerCase().replace(/[^a-z0-9.]+/g, "-")
+  const fitting = instances.filter((i) => !i.own && i.game === game && i.loader === loader)
 
   return fitting.find((i) => i.id === id) ?? fitting[0]
 

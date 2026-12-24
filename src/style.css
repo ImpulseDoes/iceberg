@@ -411,7 +411,7 @@ nav button[aria-current]::after {
   white-space: nowrap;
 }
 
-.menu [role="menu"] button>svg:last-child:not(.loader) {
+.menu [role="menu"] [role="menuitemradio"]>svg:last-child:not(.loader) {
   margin-left: auto;
 }
 
@@ -445,6 +445,10 @@ nav button[aria-current]::after {
 
 .menu [aria-checked="true"] {
   color: var(--ice);
+}
+
+.menu .grave {
+  color: #ffc4bd;
 }
 
 @keyframes drop {
@@ -658,9 +662,27 @@ nav button[aria-current]::after {
 }
 
 .hero h1 {
+  max-width: calc(100vw / var(--ui) - var(--side) * 2);
   font-size: clamp(48px, 5.6vw, 76px);
   line-height: 1.05;
   letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.hero input {
+  display: block;
+  max-width: 100%;
+  min-width: 3ch;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  field-sizing: content;
+  user-select: text;
+  outline: none;
+  box-shadow: 0 2px var(--ice);
+}
+
+.hero input::placeholder {
+  color: rgb(241 248 253 / 0.45);
 }
 
 .hero p {
@@ -906,8 +928,19 @@ nav button[aria-current]::after {
   transform: none;
 }
 
-.strip .card[data-on] span {
+.strip .card:has(.tune) span {
   right: 54px;
+}
+
+.strip .card .named {
+  display: flex;
+  align-items: center;
+}
+
+.named i {
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card.all {

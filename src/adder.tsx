@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core"
 import { useEffect, useState } from "react"
-import { LOADERS, type Version } from "./catalog"
+import { LOADERS, usual, type Version } from "./catalog"
 import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
 import { best, bundles, fits, gather, type Build, type Instance, type Kind, type Target } from "./modrinth"
@@ -12,13 +12,14 @@ type Props = {
   builds: Build[],
   versions: Version[],
   target: Target,
+  current?: string,
   onChange: () => void,
   onNotify: (text: string) => void,
 }
 
 const NEEDS = { mod: "No version for this", resourcepack: "No version for this", shader: "Needs a mod loader" }
 
-export function Adder({ project, title, kind, builds, versions, target, onChange, onNotify }: Props) {
+export function Adder({ project, title, kind, builds, versions, target, current, onChange, onNotify }: Props) {
 
   const [instances, setInstances] = useState<Instance[]>()
   const [busy, setBusy] = useState<string>()
@@ -38,7 +39,7 @@ export function Adder({ project, title, kind, builds, versions, target, onChange
   const game = games.find((v) => v.id === wanted.game) ?? games[0]
   const loaders = game ? LOADERS.filter((loader) => game.loaders.includes(loader) && open({ game: game.id, loader })) : []
   const loader = loaders.includes(wanted.loader) ? wanted.loader : loaders[0]
-  const fresh = game && `${game.id}${loader === "Vanilla" ? "" : ` ${loader}`}`
+  const fresh = game && usual(game.id, loader)
 
   const work = async (id: string, job: () => Promise<string>) => {
 
@@ -119,7 +120,7 @@ export function Adder({ project, title, kind, builds, versions, target, onChange
 
   }
 
-  const order = (i: Instance) => (bundles(project, i) || !builds.some((b) => fits(b, kind, i)) ? 1 : 0)
+  const order = (i: Instance) => (bundles(project, i) || !builds.some((b) => fits(b, kind, i)) ? 1 : i.id === current ? -1 : 0)
 
   return (
     <>
