@@ -59,7 +59,9 @@ pub struct Stats {
 
 fn clock(line: &[u8]) -> Option<u64> {
 
-    let time = std::str::from_utf8(line.get(1..9)?).ok()?;
+    let stamp = line.split(|b| *b == b']').next()?;
+    let at = stamp.iter().rposition(|b| *b == b' ').unwrap_or(0) + 1;
+    let time = std::str::from_utf8(stamp.get(at..at + 8)?).ok()?;
     let parts: Vec<u64> = time.split(':').map(|n| n.parse().ok()).collect::<Option<_>>()?;
 
     match parts[..] {
@@ -292,6 +294,16 @@ pub async fn textures(app: tauri::AppHandle, names: Vec<String>) -> Result<BTree
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_clock_of_every_loader() {
+
+        let at = 20 * 3600 + 28 * 60 + 49;
+
+        assert_eq!(clock(b"[20:28:49] [main/INFO]: Loading"), Some(at));
+        assert_eq!(clock("[24pa\u{17a}2026 20:28:49.180] [main/INFO] [a/]: 10:00:00".as_bytes()), Some(at));
+        assert!([&b"\tat java.base"[..], b"[main 20:28", b"", b"[25:00:00]"].iter().all(|l| clock(l).is_none()));
+    }
     use flate2::{write::GzEncoder, Compression};
     use serde_json::json;
     use std::io::Write;

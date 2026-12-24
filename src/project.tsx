@@ -1,11 +1,13 @@
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { useEffect, useMemo, useState } from "react"
 import { Adder } from "./adder"
+import type { View } from "./cinema"
 import { LOADERS, type Loader, type Version } from "./catalog"
 import { Arrow, Check, Close, External, LoaderIcon, Plus } from "./icons"
-import { best, bundles, get, getBuilds, sides, spans, type Build, type Hit, type Kind, type Project as Full } from "./modrinth"
+import { best, bundles, getBuilds, getProject, sides, spans, type Build, type Hit, type Kind, type Project as Full } from "./modrinth"
 import { usePrefs } from "./prefs"
 import { Prose } from "./prose"
+import { still } from "./still"
 
 type Props = {
   hit: Hit,
@@ -14,38 +16,75 @@ type Props = {
   versions: Version[],
   loader: Loader,
   installed: boolean,
+  games: string[],
   current?: string,
+  view?: View,
   onChange: () => void,
   onClose: () => void,
   onNotify: (text: string) => void,
 }
 
 const PAGE = 25
+const SETTLE = 520
 const count = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 const proper = (l: string) => (l === "optifine" ? "OptiFine" : LOADERS.find((x) => x.toLowerCase() === l) ?? l[0].toUpperCase() + l.slice(1))
 
-export function Project({ hit, kind, version, versions, loader, installed, current, onChange, onClose, onNotify }: Props) {
+export function Project({ hit, kind, version, versions, loader, installed, games, current, view, onChange, onClose, onNotify }: Props) {
 
-  const [data, setData] = useState<{ full: Full, builds: Build[] }>()
+  const [full, setFull] = useState<Full>()
+  const [few, setFew] = useState<Build[]>()
+  const [all, setAll] = useState<Build[]>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [tab, setTab] = useState<"About" | "Gallery" | "Versions">("About")
-  const [adding, setAdding] = useState<Build[]>()
+  const [own, setTab] = useState<"About" | "Gallery" | "Versions">("About")
+  const [adding, setAdding] = useState<Build | "any">()
   const [shown, setShown] = useState(PAGE)
+  const [was, setWas] = useState(view)
+  const tab = view && view !== "Add" ? view : own
+
+  if (was !== view) {
+
+    setWas(view)
+    setAdding(undefined)
+
+  }
+
+  const [calm, setCalm] = useState(!view || still())
 
   useEffect(() => {
 
-    const stop = new AbortController()
+    const wait = setTimeout(() => setCalm(true), SETTLE)
+
+    return () => clearTimeout(wait)
+
+  }, [])
+
+  const picking = !!adding || view === "Add"
+  const whole = picking || tab === "Versions"
+
+  useEffect(() => {
+
+    let live = true
 
     setFailed(false)
-    Promise.all([get<Full>(`/project/${hit.project_id}`, stop.signal), getBuilds(hit.project_id, stop.signal)])
-      .then(([full, builds]) => setData({ full, builds }))
-      .catch(() => !stop.signal.aborted && setFailed(true))
+    Promise.all([getProject(hit.project_id).then((p) => live && setFull(p)), getBuilds(hit.project_id, games).then((b) => live && setFew(b))]).catch(() => live && setFailed(true))
 
-    return () => stop.abort()
+    return () => { live = false }
 
   }, [hit.project_id, attempt])
+
+  useEffect(() => {
+
+    if (!whole) return
+
+    let live = true
+
+    getBuilds(hit.project_id).then((b) => live && setAll(b), () => live && setFailed(true))
+
+    return () => { live = false }
+
+  }, [hit.project_id, whole, attempt])
 
   useEffect(() => {
 
@@ -64,15 +103,17 @@ export function Project({ hit, kind, version, versions, loader, installed, curre
 
   }, [adding, onClose])
 
-  const ranges = useMemo(() => (data ? spans(data.full.game_versions, versions) : []), [data, versions])
+  const ranges = useMemo(() => (full ? spans(full.game_versions, versions) : []), [full, versions])
   const target = { game: version.id, loader }
   const betas = usePrefs()?.betas ?? true
-  const builds = data?.builds.filter((b) => betas || b.version_type === "release") ?? []
+  const known = all ?? few
+  const builds = known?.filter((b) => betas || b.version_type === "release") ?? []
   const match = best(builds, kind, target)
   const comes = bundles(hit.project_id, target)
   const good = comes || installed || !!match
-  const beta = data && !match && best(data.builds, kind, target)
-  const full = data?.full
+  const beta = known && !match && best(known, kind, target)
+  const single = typeof adding === "object" && adding
+  const list = single ? [single] : picking && known && builds
   const side = full && kind === "mod" && sides(full)
   const loaders = full && kind !== "resourcepack" ? full.loaders.filter((l) => l !== "minecraft") : []
 
@@ -82,51 +123,69 @@ export function Project({ hit, kind, version, versions, loader, installed, curre
 
   return (
     <aside className="project" aria-label={hit.title}>
-      <div className="top">
-        {hit.icon_url ? <img src={hit.icon_url} alt="" /> : <i />}
-        <div>
-          <h2>{hit.title}</h2>
-          <p>
-            {hit.author}, {count.format(hit.downloads)} downloads
-          </p>
-        </div>
-        <button className="shut" aria-label="Close" onClick={onClose}>
-          <Close />
-        </button>
-      </div>
-      {adding ? (
-        <>
-          <button className="back" onClick={() => setAdding(undefined)}>
-            <Arrow />
-            {adding.length === 1 ? `Add ${adding[0].version_number}` : "Add to an instance"}
+      {view ? (
+        <div className="crown">
+          <h3>{single ? `Add ${single.version_number}` : view === "Add" ? "Add to an instance" : view}</h3>
+          <button className="shut" aria-label="Close" onClick={() => (adding ? setAdding(undefined) : onClose())}>
+            <Close />
           </button>
-          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={adding} versions={versions} target={target} current={current} onChange={onChange} onNotify={onNotify} />
+        </div>
+      ) : (
+        <div className="top">
+          {hit.icon_url ? <img src={hit.icon_url} alt="" /> : <i />}
+          <div>
+            <h2>{hit.title}</h2>
+            <p>
+              {hit.author && `${hit.author}, `}
+              {count.format(hit.downloads)} downloads
+            </p>
+          </div>
+          <button className="shut" aria-label="Close" onClick={onClose}>
+            <Close />
+          </button>
+        </div>
+      )}
+      {list ? (
+        <>
+          {!view && (
+            <button className="back" onClick={() => setAdding(undefined)}>
+              <Arrow />
+              {single ? `Add ${single.version_number}` : "Add to an instance"}
+            </button>
+          )}
+          <Adder project={hit.project_id} title={hit.title} kind={kind} builds={list} one={!!single} whole={!!all} versions={versions} target={target} current={current} onChange={onChange} onNotify={onNotify} />
         </>
       ) : (
         <>
-          <div className="deeds">
-            <button className="primary" disabled={!builds.length} onClick={() => setAdding(builds)}>
-              Add to instance
-            </button>
-            <button className="secondary" onClick={() => openUrl(`https://modrinth.com/${kind}/${hit.slug}`)}>
-              Modrinth
-              <External />
-            </button>
-          </div>
-          <div className="pane" key={tab}>
-            <div className="tabs" role="group" aria-label="Details">
-              {(["About", "Gallery", "Versions"] as const)
-                .filter((t) => t !== "Gallery" || full?.gallery.length)
-                .map((t) => (
-                  <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
-                    {t}
-                  </button>
-                ))}
+          {!view && (
+            <div className="deeds">
+              <button className="primary" disabled={all && !builds.length} onClick={() => setAdding("any")}>
+                Add to instance
+              </button>
+              <button className="secondary" onClick={() => openUrl(`https://modrinth.com/${kind}/${hit.slug}`)}>
+                Modrinth
+                <External />
+              </button>
             </div>
+          )}
+          <div className="pane" key={tab}>
+            {!view && (
+              <div className="tabs" role="group" aria-label="Details">
+                {(["About", "Gallery", "Versions"] as const)
+                  .filter((t) => t !== "Gallery" || full?.gallery.length)
+                  .map((t) => (
+                    <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
+                      {t}
+                    </button>
+                  ))}
+              </div>
+            )}
             {failed ? (
               <p className="empty">
                 Couldn't reach Modrinth. <button onClick={() => setAttempt(attempt + 1)}>Try again</button>
               </p>
+            ) : picking || (tab === "Versions" && !known?.length && !all) ? (
+              <p className="lead">Loading versions</p>
             ) : !full ? (
               <p className="lead">{hit.description}</p>
             ) : tab === "About" ? (
@@ -184,7 +243,7 @@ export function Project({ hit, kind, version, versions, loader, installed, curre
                     </>
                   )}
                 </dl>
-                <Prose text={full.body} />
+                {calm && <Prose text={full.body} />}
               </>
             ) : tab === "Gallery" ? (
               <div className="gallery">
@@ -198,7 +257,7 @@ export function Project({ hit, kind, version, versions, loader, installed, curre
             ) : (
               <>
                 <ul className="builds">
-                  {data.builds.slice(0, shown).map((b) => (
+                  {known!.slice(0, shown).map((b) => (
                     <li key={b.id}>
                       <div>
                         <b>{b.version_number}</b>
@@ -208,13 +267,14 @@ export function Project({ hit, kind, version, versions, loader, installed, curre
                             .join(" · ")}
                         </small>
                       </div>
-                      <button aria-label={`Add ${b.version_number}`} data-hint="Add this version" onClick={() => setAdding([b])}>
+                      <button aria-label={`Add ${b.version_number}`} data-hint="Add this version" onClick={() => setAdding(b)}>
                         <Plus />
                       </button>
                     </li>
                   ))}
                 </ul>
-                {shown < data.builds.length && (
+                {!all && <p className="lead">Loading older versions</p>}
+                {all && shown < all.length && (
                   <button className="secondary more" onClick={() => setShown(shown + PAGE)}>
                     Show more
                   </button>

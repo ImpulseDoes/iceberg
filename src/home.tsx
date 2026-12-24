@@ -24,6 +24,7 @@ type Props = {
   onLoader: (l: Loader) => void,
   onAll: () => void,
   onLaunch: () => void,
+  onMods: () => void,
   onRename: (name: string) => Promise<unknown>,
   onDuplicate: () => Promise<string | undefined>,
   onFresh: () => Promise<string | undefined>,
@@ -78,7 +79,7 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
 
 }
 
-export function Home({ shelf, pick, total, run, classic, drift, onSelect, onVersion, onLoader, onAll, onLaunch, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
+export function Home({ shelf, pick, total, run, classic, drift, onSelect, onVersion, onLoader, onAll, onLaunch, onMods, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
 
   const { version } = pick
   const [naming, setNaming] = useState<string>()
@@ -104,6 +105,7 @@ export function Home({ shelf, pick, total, run, classic, drift, onSelect, onVers
         <More
           key={pick.key}
           own={!!pick.instance}
+          onMods={onMods}
           onRename={() => setNaming(pick.key)}
           onDuplicate={() => onDuplicate().then(setNaming)}
           onFresh={() => onFresh().then(setNaming)}

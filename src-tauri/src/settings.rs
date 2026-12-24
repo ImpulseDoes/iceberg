@@ -29,6 +29,7 @@ pub struct Settings {
     pub discord: bool,
     pub share: String,
     pub ice: bool,
+    pub updates: bool,
 }
 
 impl Default for Settings {
@@ -50,6 +51,7 @@ impl Default for Settings {
             discord: true,
             share: String::new(),
             ice: true,
+            updates: true,
         }
     }
 }
@@ -91,7 +93,7 @@ pub fn settings(app: tauri::AppHandle) -> Result<Value, String> {
     let home = home(&app)?;
     let cache: u64 = cached(&home).iter().filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum();
 
-    Ok(json!({ "values": read(&home), "defaults": Settings::default(), "ram": ram(), "folder": home, "cache": cache }))
+    Ok(json!({ "values": read(&home), "defaults": Settings::default(), "ram": ram(), "folder": home, "cache": cache, "version": env!("CARGO_PKG_VERSION") }))
 }
 
 #[tauri::command]

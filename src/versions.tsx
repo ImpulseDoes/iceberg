@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { groupFamilies, LOADERS, type Family, type Kind, type Version } from "./catalog"
+import { Dive } from "./dive"
 import { Chevron, LoaderIcon, Mark, Search } from "./icons"
-import { Installed, type Install } from "./installed"
+import { Installed, type Install, type Shelf } from "./installed"
 import { Menu } from "./menu"
 import { Rail } from "./rail"
 import { Tags } from "./tags"
@@ -21,7 +22,9 @@ type Props = {
   versions: Version[],
   selected: string,
   onChoose: (v: Version) => void,
-  shelf: React.ComponentProps<typeof Installed>,
+  shelf: Shelf,
+  classic: boolean,
+  drift: boolean,
 }
 
 function Row({ family, selected, onChoose }: { family: Family, selected: string, onChoose: Props["onChoose"] }) {
@@ -42,7 +45,7 @@ function Row({ family, selected, onChoose }: { family: Family, selected: string,
 
 }
 
-export function Versions({ versions, selected, onChoose, shelf }: Props) {
+export function Versions({ versions, selected, onChoose, shelf, classic, drift: sway }: Props) {
 
   const [kind, setKind] = useState<Kind>(() => versions.find((v) => v.id === selected)?.kind ?? "release")
   const [query, setQuery] = useState("")
@@ -77,7 +80,10 @@ export function Versions({ versions, selected, onChoose, shelf }: Props) {
 
   const sink = () => {
 
-    const el = scroller.current!
+    const el = scroller.current
+
+    if (!el) return
+
     const range = el.scrollHeight - el.clientHeight
     const edge = el.getBoundingClientRect().top + 60
     const rows = [...el.querySelectorAll<HTMLElement>("[data-year]")]
@@ -103,8 +109,24 @@ export function Versions({ versions, selected, onChoose, shelf }: Props) {
   const dive = () => scroller.current?.querySelector(".family")?.scrollIntoView({ behavior: "smooth", block: "start" })
   const top = () => (drift(), scroller.current?.scrollTo({ top: 0 }))
 
+  const aim = useMemo(() => {
+
+    const q = query.trim().toLowerCase()
+    const wanted = q || selected
+
+    return Math.max(0, families.findIndex((f) => f.name.toLowerCase() === wanted || f.versions.some((v) => v.id.toLowerCase() === wanted.toLowerCase())))
+
+  }, [families, query, selected])
+
+  const empty = !families.length && (
+    <p className="empty">
+      Nothing here matches.{" "}
+      <button onClick={() => (setQuery(""), setLoader(ANY))}>Clear filters</button>
+    </p>
+  )
+
   return (
-    <main className="versions">
+    <main className={classic ? "versions" : "versions diving"}>
       <div className="bar">
         <div className="tabs" role="group" aria-label="Version type">
           {KINDS.map(([k, name]) => (
@@ -119,25 +141,27 @@ export function Versions({ versions, selected, onChoose, shelf }: Props) {
         </label>
         <Menu label="Mod loader" value={loader} options={FILTERS} onChange={(l) => (setLoader(l), top())} glyph={(l) => <LoaderIcon name={l} />} />
       </div>
-      <div className="depth" ref={scroller} onScroll={sink} onWheel={drift} onKeyDown={drift} onPointerDown={drift}>
-        {years.length > 1 && <Rail years={years} current={year} onJump={jump} />}
-        <div className="water">
-          {installs.length > 0 && <Installed {...shelf} installs={installs} tall={tall} />}
-          {installs.length > 0 && tall && (
-            <button className="dive" onClick={dive}>
-              All versions
-              <Chevron />
-            </button>
-          )}
-          {rows}
-          {!families.length && (
-            <p className="empty">
-              Nothing here matches.{" "}
-              <button onClick={() => (setQuery(""), setLoader(ANY))}>Clear filters</button>
-            </p>
-          )}
+      {classic ? (
+        <div className="depth" ref={scroller} onScroll={sink} onWheel={drift} onKeyDown={drift} onPointerDown={drift}>
+          {years.length > 1 && <Rail years={years} current={year} onJump={jump} />}
+          <div className="water">
+            {installs.length > 0 && <Installed {...shelf} installs={installs} tall={tall} />}
+            {installs.length > 0 && tall && (
+              <button className="dive" onClick={dive}>
+                All versions
+                <Chevron />
+              </button>
+            )}
+            {rows}
+            {empty}
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          <Dive families={families} aim={aim} scope={`${kind} ${loader} ${query.trim()}`} selected={selected} shelf={{ ...shelf, installs }} drift={sway} onChoose={onChoose} />
+          {empty}
+        </>
+      )}
     </main>
   )
 }

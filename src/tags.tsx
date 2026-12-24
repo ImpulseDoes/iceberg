@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { DROPS, type Family, type Version } from "./catalog"
-import { Chevron } from "./icons"
+import { DROPS, type Family, type Loader, type Version } from "./catalog"
+import { Chevron, LoaderIcon } from "./icons"
 import { still } from "./still"
 
 type Props = {
   family: Family,
   selected: string,
+  owned?: Map<string, Loader>,
   onPeek: (v?: Version) => void,
   onChoose: (v: Version) => void,
 }
@@ -37,7 +38,7 @@ function measure(el: HTMLElement) {
 
 }
 
-export function Tags({ family, selected, onPeek, onChoose }: Props) {
+export function Tags({ family, selected, owned, onPeek, onChoose }: Props) {
 
   const root = useRef<HTMLDivElement>(null)
   const before = useRef<ReturnType<typeof measure>>(undefined)
@@ -46,8 +47,8 @@ export function Tags({ family, selected, onPeek, onChoose }: Props) {
   const [closing, setClosing] = useState(false)
   const { versions } = family
   const extra = versions.length - MOST
-  const chosen = versions.findIndex((v) => v.id === selected)
-  const brief = (i: number) => extra <= 0 || (chosen < MOST ? i < MOST : i < MOST - 1 || i === chosen)
+  const short = new Set([...new Set([...versions.filter((v) => v.id === selected), ...versions.filter((v) => owned?.has(v.id)), ...versions])].slice(0, MOST))
+  const brief = (i: number) => extra <= 0 || short.has(versions[i])
 
   const toggle = () => {
 
@@ -127,6 +128,7 @@ export function Tags({ family, selected, onPeek, onChoose }: Props) {
           onBlur={() => onPeek()}
           onClick={() => onChoose(v)}
         >
+          {owned?.has(v.id) && <LoaderIcon name={owned.get(v.id)!} />}
           {v.id}
           {v.kind === "release" && DROPS[v.id] && DROPS[v.id] !== family.drop && <small>{DROPS[v.id]}</small>}
         </button>

@@ -45,6 +45,7 @@ export type Kind = "release" | "snapshot" | "old_beta" | "old_alpha"
 export type Loader = "Vanilla" | "Fabric" | "Quilt" | "NeoForge" | "Forge" | "Iceberg"
 export const LOADERS: Loader[] = ["Vanilla", "Fabric", "Quilt", "NeoForge", "Forge", "Iceberg"]
 
+const FORGED = [1, 6, 1]
 const ICE = new Set(Object.keys(bundled))
 
 export const usual = (game: string, loader: Loader) => (loader === "Vanilla" ? game : `${game} ${loader}`)
@@ -101,11 +102,20 @@ function neoforgeGame(v: string): string | null {
 
 }
 
+function forgeable(id: string) {
+
+  const parts = id.split(".").map(Number)
+  const at = FORGED.findIndex((n, i) => (parts[i] ?? 0) !== n)
+
+  return at < 0 || (parts[at] ?? 0) > FORGED[at]
+
+}
+
 export function buildCatalog(raw: Raw) {
 
   const fabric = new Set(raw.fabric?.map((v) => v.version))
   const quilt = new Set(raw.quilt?.map((v) => v.version))
-  const forge = new Set(Object.keys(raw.forge?.promos ?? {}).map((k) => k.replace(/-(latest|recommended)$/, "")))
+  const forge = new Set(Object.keys(raw.forge?.promos ?? {}).map((k) => k.replace(/-(latest|recommended)$/, "")).filter(forgeable))
   const neo = new Set(raw.neoforge?.versions.filter((v) => !v.includes("+")).map(neoforgeGame))
   const notes = new Map(raw.notes?.entries.map((e) => [e.version, { image: CDN + e.image.url, text: e.shortText?.replace(/\s+/g, " ").trim() }]))
 

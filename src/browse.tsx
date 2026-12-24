@@ -1,9 +1,11 @@
 import { invoke } from "@tauri-apps/api/core"
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import { LOADERS, type Loader, type Version } from "./catalog"
+import { Cinema, type View } from "./cinema"
+import { LOADERS, usual, type Loader, type Version } from "./catalog"
 import { Down, LoaderIcon, Search } from "./icons"
 import { Menu } from "./menu"
-import { bundles, chosen, platform, type Hit, type Instance, type Kind } from "./modrinth"
+import { Mine } from "./mine"
+import { bundles, chosen, platform, search, type Found, type Hit, type Instance, type Kind } from "./modrinth"
 
 const TYPES: [Kind, string][] = [
   ["mod", "Mods"],
@@ -11,17 +13,12 @@ const TYPES: [Kind, string][] = [
   ["shader", "Shaders"],
 ]
 
+export type Tab = Kind | "installed"
+
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 const PAGE = 20
 const MODDED = LOADERS.slice(1)
-const KEEP = 24
 
-type Found = {
-  hits: Hit[],
-  total: number,
-}
-
-const seen = new Map<string, Found>()
 const Project = lazy(() => import("./project").then((m) => ({ default: m.Project })))
 
 type Props = {
@@ -30,38 +27,42 @@ type Props = {
   loader: Loader,
   instance?: string,
   instances: Instance[],
+  start: Tab,
+  classic: boolean,
   onLoader: (l: Loader) => void,
-  onChange: () => void,
+  onChange: () => Promise<void>,
   onNotify: (text: string) => void,
 }
 
-export function Browse({ version, versions, loader: picked, instance, instances, onLoader, onChange, onNotify }: Props) {
+export function Browse({ version, versions, loader: picked, instance, instances, start, classic, onLoader, onChange, onNotify }: Props) {
 
-  const [type, setType] = useState<Kind>("mod")
+  const [type, setType] = useState(start)
   const [query, setQuery] = useState("")
   const [offset, setOffset] = useState(0)
   const [data, setData] = useState<Found>()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [open, setOpen] = useState<Hit>()
+  const [open, setOpen] = useState<{ hit: Hit, kind: Kind }>()
   const close = useCallback(() => setOpen(undefined), [])
-  const loader = picked === "Vanilla" && type !== "resourcepack" ? (version.loaders[1] ?? picked) : picked
+  const listing = type === "installed"
+  const loader = picked === "Vanilla" && type !== "resourcepack" && !listing ? (version.loaders[1] ?? picked) : picked
   const unsupported = type === "mod" && loader === "Vanilla"
+  const rows = !classic && !query.trim()
   const target = { game: version.id, loader }
   const mine = chosen(instances, target, instance)
   const own = new Set(mine?.content.map((c) => c.project))
+
+  const games = [...new Set([version.id, ...instances.map((i) => i.game)])]
 
   const badge = (project: string) => (bundles(project, target) ? "Bundled" : own.has(project) && "Installed")
 
   useEffect(() => {
 
-    if (unsupported) return
+    if (unsupported || listing || rows) return
 
     const facets = [[`project_type:${type}`], [`versions:${version.id}`]]
 
-    if (type === "mod") facets.push([`categories:${platform(loader)}`])
-
-    const q = `${new URLSearchParams({ query, facets: JSON.stringify(facets), offset: `${offset}`, limit: `${PAGE}` })}`
+    if (type === "mod") facets.push([`categories:${platform(target)}`])
 
     const show = ({ hits, total }: Found) => {
 
@@ -70,10 +71,6 @@ export function Browse({ version, versions, loader: picked, instance, instances,
 
     }
 
-    const known = seen.get(q)
-
-    if (known) return show(known)
-
     const stop = new AbortController()
 
     const wait = setTimeout(
@@ -81,17 +78,9 @@ export function Browse({ version, versions, loader: picked, instance, instances,
 
         try {
 
-          const r = await fetch(`https://api.modrinth.com/v2/search?${q}`, { signal: stop.signal })
+          const found = await search({ query, facets, offset, limit: PAGE }, stop.signal)
 
-          if (!r.ok) throw new Error(`${r.status}`)
-
-          const j = await r.json()
-
-          seen.set(q, { hits: j.hits, total: j.total_hits })
-
-          if (seen.size > KEEP) seen.delete(seen.keys().next().value!)
-
-          show(seen.get(q)!)
+          if (!stop.signal.aborted) show(found)
 
         } catch {
 
@@ -110,13 +99,13 @@ export function Browse({ version, versions, loader: picked, instance, instances,
 
     }
 
-  }, [type, query, offset, version.id, loader, unsupported, attempt])
+  }, [type, query, offset, version.id, loader, unsupported, listing, rows, attempt])
 
   useEffect(() => {
 
-    invoke("presence", { place: `Browsing ${TYPES.find(([t]) => t === type)![1].toLowerCase()}` }).catch(() => { })
+    invoke("presence", { place: listing ? "Managing mods" : `Browsing ${TYPES.find(([t]) => t === type)![1].toLowerCase()}` }).catch(() => { })
 
-  }, [type])
+  }, [type, listing])
 
   const reset = () => {
 
@@ -125,62 +114,91 @@ export function Browse({ version, versions, loader: picked, instance, instances,
 
   }
 
+  const project = (hit: Hit, kind: Kind, onClose: () => void, view?: View) => (
+    <Project key={hit.project_id} hit={hit} kind={kind} version={version} versions={versions} loader={loader} installed={own.has(hit.project_id)} games={games} current={mine?.id} onChange={onChange} onClose={onClose} onNotify={onNotify} view={view} />
+  )
+
+  const cinema = !classic && !listing && !unsupported
+
   return (
-    <main className="browse" data-open={open ? "" : undefined}>
+    <main className={classic ? "browse" : "browse wide"} data-open={open && !cinema ? "" : undefined}>
       <div className="bar">
         <div className="tabs" role="group" aria-label="Content type">
           {TYPES.map(([t, name]) => (
-            <button key={t} aria-pressed={t === type} onClick={() => t !== type && (setType(t), reset(), close())}>
+            <button key={t} aria-pressed={t === type} onClick={() => t !== type && (listing && setQuery(""), setType(t), reset(), close())}>
               {name}
             </button>
           ))}
+          <button aria-pressed={listing} onClick={() => !listing && (setType("installed"), setQuery(""), close())}>
+            Installed
+            {!!mine?.content.length && <small>{mine.content.length}</small>}
+          </button>
         </div>
         <label className="search">
           <Search />
-          <input value={query} onChange={(e) => (setQuery(e.target.value), setOffset(0))} placeholder={`Search Modrinth for ${version.id}`} spellCheck={false} />
+          <input value={query} onChange={(e) => (setQuery(e.target.value), setOffset(0))} placeholder={listing ? `Search in ${mine?.name ?? usual(version.id, loader)}` : `Search Modrinth for ${version.id}`} spellCheck={false} />
         </label>
         {type === "mod" && !unsupported && !instance && <Menu label="Mod loader" value={loader} options={MODDED} usable={version.loaders} note={`not on ${version.id}`} onChange={(l) => (onLoader(l), reset())} glyph={(l) => <LoaderIcon name={l} />} />}
       </div>
-      <div className="results">
-        {unsupported ? (
-          <p className="empty">No mod loader supports {version.id}.</p>
-        ) : failed ? (
-          <p className="empty">
-            Couldn't reach Modrinth. <button onClick={() => (setFailed(false), setAttempt(attempt + 1))}>Try again</button>
-          </p>
-        ) : data && !data.hits.length ? (
-          <p className="empty">Nothing on Modrinth matches for {version.id}.</p>
-        ) : (
-          <>
-            <ul>
-              {data?.hits.map((h) => (
-                <li key={h.project_id}>
-                  <button aria-pressed={h.project_id === open?.project_id} onClick={() => setOpen(h)}>
-                    {h.icon_url ? <img src={h.icon_url} alt="" loading="lazy" decoding="async" /> : <i />}
-                    <span>
-                      <b>
-                        {h.title}
-                        {badge(h.project_id) && <mark>{badge(h.project_id)}</mark>}
-                      </b>
-                      <small>{h.description}</small>
-                    </span>
-                    <em>
-                      {compact.format(h.downloads)}
-                      <Down />
-                    </em>
+      {cinema ? (
+        <Cinema
+          kind={type}
+          target={target}
+          games={games}
+          query={query.trim()}
+          data={data}
+          failed={failed}
+          badge={badge}
+          onMore={() => setOffset(data!.hits.length)}
+          onRetry={() => (setFailed(false), setAttempt(attempt + 1))}
+          panel={(hit, kind, view, onView) => <Suspense>{project(hit, kind, () => onView(), view)}</Suspense>}
+        />
+      ) : (
+        <>
+          <div className="results">
+            {listing ? (
+              <Mine key={mine?.id} instance={mine} query={query} opened={open?.hit.project_id} onOpen={(hit, kind) => setOpen({ hit, kind })} onChange={onChange} onNotify={onNotify} />
+            ) : unsupported ? (
+              <p className="empty">No mod loader supports {version.id}.</p>
+            ) : failed ? (
+              <p className="empty">
+                Couldn't reach Modrinth. <button onClick={() => (setFailed(false), setAttempt(attempt + 1))}>Try again</button>
+              </p>
+            ) : data && !data.hits.length ? (
+              <p className="empty">Nothing on Modrinth matches for {version.id}.</p>
+            ) : (
+              <>
+                <ul>
+                  {data?.hits.map((h) => (
+                    <li key={h.project_id}>
+                      <button aria-pressed={h.project_id === open?.hit.project_id} onClick={() => setOpen({ hit: h, kind: type })}>
+                        {h.icon_url ? <img src={h.icon_url} alt="" loading="lazy" decoding="async" /> : <i />}
+                        <span>
+                          <b>
+                            {h.title}
+                            {badge(h.project_id) && <mark>{badge(h.project_id)}</mark>}
+                          </b>
+                          <small>{h.description}</small>
+                        </span>
+                        <em>
+                          {compact.format(h.downloads)}
+                          <Down />
+                        </em>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {data && data.hits.length < data.total && (
+                  <button className="secondary more" onClick={() => setOffset(data.hits.length)}>
+                    Show more
                   </button>
-                </li>
-              ))}
-            </ul>
-            {data && data.hits.length < data.total && (
-              <button className="secondary more" onClick={() => setOffset(data.hits.length)}>
-                Show more
-              </button>
+                )}
+              </>
             )}
-          </>
-        )}
-      </div>
-      <Suspense>{open && <Project key={open.project_id} hit={open} kind={type} version={version} versions={versions} loader={loader} installed={own.has(open.project_id)} current={mine?.id} onChange={onChange} onClose={close} onNotify={onNotify} />}</Suspense>
+          </div>
+          <Suspense>{open && project(open.hit, open.kind, close)}</Suspense>
+        </>
+      )}
     </main>
   )
 }

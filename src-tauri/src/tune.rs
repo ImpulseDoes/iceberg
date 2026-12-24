@@ -6,23 +6,24 @@ const ROOMY: u64 = 8192;
 const HEAP: u64 = 3072;
 const SIZES: [&str; 4] = ["-Xms", "-Xmx", "-XX:ErgoHeapSizeLimit", "-XX:MaxRAMPercentage"];
 const PAUSELESS: [&str; 2] = ["-XX:+UseZGC", "-XX:+ZGenerational"];
+pub const QUICK: [&str; 3] = ["-XX:+UseCompactObjectHeaders", "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=20"];
 
-pub fn flags(vanilla: &Value, own: &[String], memory: u64, ram: u64) -> Vec<String> {
+pub fn flags(version: &Value, own: &[String], memory: u64, ram: u64) -> Vec<String> {
 
     let chosen = own.iter().any(|a| a.starts_with("-XX:+Use") && a.ends_with("GC"));
-    let modern = vanilla["javaVersion"]["majorVersion"].as_u64() >= Some(21);
+    let modern = version["javaVersion"]["majorVersion"].as_u64() >= Some(21);
 
     if chosen || !modern || ram <= ROOMY || memory < HEAP {
         return Vec::new();
     }
 
-    let mojang = arguments(&vanilla["arguments"]["default-user-jvm"], &[], &HashMap::new());
+    let mojang = arguments(&version["arguments"]["default-user-jvm"], &[], &HashMap::new());
     let picked = if mojang.is_empty() { PAUSELESS.map(String::from).into() } else { mojang };
 
     ["-XX:+IgnoreUnrecognizedVMOptions".into()].into_iter().chain(picked.into_iter().filter(|a| !SIZES.iter().any(|s| a.starts_with(s)))).collect()
 }
 
-pub fn options(folder: &Path, ram: u64) -> Result<(), String> {
+pub fn options(folder: &Path, ram: u64, modern: bool) -> Result<(), String> {
 
     let file = folder.join("options.txt");
     let distance = if ram > ROOMY { 12 } else { 8 };
@@ -31,7 +32,8 @@ pub fn options(folder: &Path, ram: u64) -> Result<(), String> {
         return Ok(());
     }
 
-    let text = format!("version:4671\ngraphicsPreset:\"custom\"\nrenderDistance:{distance}\nsimulationDistance:8\nmaxFps:260\nenableVsync:false\n");
+    let own = if modern { "version:4671\ngraphicsPreset:\"custom\"\nsimulationDistance:8" } else { "useVbo:true" };
+    let text = format!("{own}\nrenderDistance:{distance}\nmaxFps:260\nenableVsync:false\n");
 
     fs::write(&file, text).map_err(|e| format!("Could not save {}: {e}", file.display()))
 }
@@ -60,6 +62,10 @@ mod tests {
 
         #[cfg(windows)]
         assert_eq!(flags(&next, &[], 4096, 16384)[1..], ["-XX:+UseCompactObjectHeaders", "-XX:+UseZGC"]);
+
+        let quick = json!({ "javaVersion": { "majorVersion": 25 }, "arguments": { "default-user-jvm": QUICK } });
+
+        assert_eq!(flags(&quick, &[], 4096, 16384)[1..], QUICK);
     }
 
     #[test]
@@ -70,12 +76,16 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
 
         fs::create_dir_all(&dir).unwrap();
-        options(&dir, 8192).unwrap();
+        options(&dir, 8192, true).unwrap();
         assert!(fs::read_to_string(&file).unwrap().contains("renderDistance:8\n"));
 
         fs::write(&file, "mine").unwrap();
-        options(&dir, 16384).unwrap();
+        options(&dir, 16384, true).unwrap();
         assert_eq!(fs::read_to_string(&file).unwrap(), "mine");
+
+        fs::remove_file(&file).unwrap();
+        options(&dir, 16384, false).unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), "useVbo:true\nrenderDistance:12\nmaxFps:260\nenableVsync:false\n");
 
         fs::remove_dir_all(dir).unwrap();
     }

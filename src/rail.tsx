@@ -7,16 +7,19 @@ const REACH = 18
 type Props = {
   years: number[],
   current?: number,
+  steady?: boolean,
   onJump: (year: number, behavior: ScrollBehavior) => void,
 }
 
-export function Rail({ years, current, onJump }: Props) {
+export function Rail({ years, current, steady, onJump }: Props) {
 
   const root = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<number>()
   const [moving, setMoving] = useState(false)
 
   useEffect(() => {
+
+    if (steady) return
 
     const scroller = root.current!.closest(".depth")!
 
@@ -39,11 +42,11 @@ export function Rail({ years, current, onJump }: Props) {
 
     }
 
-  }, [])
+  }, [steady])
 
   const now = years.indexOf(current ?? NaN)
   const near = at === undefined ? undefined : Math.min(years.length - 1, Math.round(at))
-  const shown = near ?? (moving && now >= 0 ? now : undefined)
+  const shown = near ?? ((steady || moving) && now >= 0 ? now : undefined)
   const last = useRef(0)
 
   if (shown !== undefined) last.current = shown

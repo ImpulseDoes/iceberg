@@ -18,6 +18,7 @@ export type Prefs = {
   discord: boolean,
   share: string,
   ice: boolean,
+  updates: boolean,
 }
 
 export type Machine = {
@@ -26,6 +27,7 @@ export type Machine = {
   ram: number,
   folder: string,
   cache: number,
+  version: string,
 }
 
 export const BLUR: Record<Prefs["blur"], string> = { Off: "0px", Light: "0.2vw", Normal: "0.42vw", Strong: "0.9vw" }

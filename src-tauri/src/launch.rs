@@ -1,8 +1,10 @@
 use crate::{
     account::{self, Session},
+    archive::Archive,
     download::{self, inside, File},
     home::{home, official, store},
     instances,
+    loaders::{self, Base, Say},
     optimise::optimise,
     presence,
     settings::{self, Settings},
@@ -22,6 +24,7 @@ use std::{
 use tauri::{ipc::Channel, Manager};
 
 pub const LOADER: &str = "0.20.1";
+const ORNITHE: [&str; 1] = ["1.8.9"];
 const MANIFEST: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const RUNTIMES: &str = "https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json";
 const ASSETS: &str = "https://resources.download.minecraft.net";
@@ -32,6 +35,11 @@ const ENV: &str = if cfg!(debug_assertions) { "dev" } else { "release" };
 const KEY: &str = "4ca2f26d8207457289b420ad8d180cb0";
 const BUNDLED: &str = include_str!("../../src/bundled.json");
 const PATIENCE: Duration = Duration::from_secs(90);
+const SAFE: &str = "2021-12-10";
+const EARLY: [&str; 2] = ["1.14", "1.15"];
+const FIXED: [&str; 1] = ["1.7.2"];
+const FIXER: &str = "https://maven.minecraftforge.net/net/minecraftforge/lex/legacyjavafixer/1.0/legacyjavafixer-1.0.jar";
+const FIXER_SUM: &str = "a11b502bef19f49bfc199722b94da5f3d7b470a8";
 
 static BUSY: AtomicBool = AtomicBool::new(false);
 
@@ -56,17 +64,20 @@ pub struct Step {
 pub struct Game {
     pub id: String,
     pub vanilla: Value,
-    profile: Value,
+    pub profile: Value,
     pub assets: String,
     java: PathBuf,
     classpath: Vec<PathBuf>,
+    natives: Vec<PathBuf>,
+    sounds: Vec<(String, PathBuf)>,
+    log: Option<String>,
     mods: Vec<PathBuf>,
     pub files: Vec<File>,
 }
 
 pub struct Roots {
     pub ours: PathBuf,
-    theirs: PathBuf,
+    pub theirs: PathBuf,
 }
 
 fn session(app: &tauri::AppHandle) -> Result<Session, String> {
@@ -89,7 +100,7 @@ fn allowed(rules: &Value, features: &[&str]) -> bool {
     })
 }
 
-fn maven(name: &str) -> Option<(String, String)> {
+pub fn maven(name: &str) -> Option<(String, String)> {
 
     let (name, kind) = name.split_once('@').unwrap_or((name, "jar"));
     let parts: Vec<_> = name.split(':').collect();
@@ -99,7 +110,7 @@ fn maven(name: &str) -> Option<(String, String)> {
     Some((format!("{group}:{artifact}{tail}"), format!("{}/{artifact}/{version}/{artifact}-{version}{tail}.{kind}", group.replace('.', "/"))))
 }
 
-fn libraries(root: &Path, profile: &Value, vanilla: &Value) -> Result<Vec<File>, String> {
+pub fn libraries(root: &Path, profile: &Value, vanilla: &Value) -> Result<Vec<File>, String> {
 
     let mut seen = HashSet::new();
     let mut files = Vec::new();
@@ -109,11 +120,12 @@ fn libraries(root: &Path, profile: &Value, vanilla: &Value) -> Result<Vec<File>,
         let name = library["name"].as_str().unwrap_or_default();
         let (key, path) = maven(name).ok_or_else(|| format!("{name} isn't a library Iceberg understands."))?;
 
-        if !allowed(&library["rules"], &[]) || FOREIGN.iter().any(|f| name.ends_with(f)) || !seen.insert(key) {
+        let artifact = &library["downloads"]["artifact"];
+        let bare = library["natives"].is_object() && !artifact.is_object();
+
+        if !allowed(&library["rules"], &[]) || FOREIGN.iter().any(|f| name.ends_with(f)) || bare || !seen.insert(key) {
             continue;
         }
-
-        let artifact = &library["downloads"]["artifact"];
 
         files.push(if artifact.is_object() {
             File::new(artifact, inside(root, artifact["path"].as_str().unwrap_or(&path))?)?
@@ -125,6 +137,24 @@ fn libraries(root: &Path, profile: &Value, vanilla: &Value) -> Result<Vec<File>,
 
             File::new(&info, inside(root, &path)?)?
         });
+    }
+
+    Ok(files)
+}
+
+fn natives(root: &Path, vanilla: &Value) -> Result<Vec<File>, String> {
+
+    let bits = if cfg!(target_pointer_width = "64") { "64" } else { "32" };
+    let mut files = Vec::new();
+
+    for library in vanilla["libraries"].as_array().into_iter().flatten().filter(|l| allowed(&l["rules"], &[])) {
+
+        let Some(kind) = library["natives"][SYSTEM].as_str() else { continue };
+        let file = &library["downloads"]["classifiers"][kind.replace("${arch}", bits)];
+
+        if let Some(path) = file["path"].as_str() {
+            files.push(File::new(file, inside(root, path)?)?);
+        }
     }
 
     Ok(files)
@@ -201,12 +231,46 @@ fn iceberg(root: &Path, id: &str, game: &str) -> Result<Value, String> {
         return Ok(known);
     }
 
-    let reply = download::agent().get(&format!("https://meta.fabricmc.net/v2/versions/loader/{game}/{LOADER}/profile/json")).call();
-    let mut profile: Value = reply.map_err(|e| format!("Could not reach Fabric: {e}"))?.into_json().map_err(|e| format!("Fabric sent something unreadable: {e}"))?;
+    let get = |from: &str, url: &str| -> Result<Value, String> {
+
+        let reply = download::agent().get(url).call().map_err(|e| format!("Could not reach {from}: {e}"))?;
+
+        reply.into_json().map_err(|e| format!("{from} sent something unreadable: {e}"))
+    };
+
+    if !ORNITHE.contains(&game) {
+
+        let mut profile = get("Fabric", &format!("https://meta.fabricmc.net/v2/versions/loader/{game}/{LOADER}/profile/json"))?;
+
+        profile["id"] = json!(id);
+
+        return Ok(profile);
+    }
+
+    let profile = get("Ornithe", &format!("https://meta.ornithemc.net/v3/versions/fabric-loader/{game}/{LOADER}/profile/json"))?;
+    let newer = get("Ornithe", &format!("https://meta.ornithemc.net/v3/versions/gen2/libraries/{game}"))?;
+
+    refit(profile, &newer, id, game)
+}
+
+fn refit(mut profile: Value, newer: &Value, id: &str, game: &str) -> Result<Value, String> {
+
+    let mut all = newer.as_array().filter(|n| !n.is_empty()).ok_or("Ornithe sent an empty list of libraries.")?.clone();
+
+    all.extend(profile["libraries"].as_array().into_iter().flatten().cloned());
 
     profile["id"] = json!(id);
+    profile["inheritsFrom"] = json!(game);
+    profile["libraries"] = json!(all);
+    profile["logging"] = json!({});
+    profile["javaVersion"] = json!({ "component": "java-runtime-epsilon", "majorVersion": 25 });
+    profile["arguments"]["default-user-jvm"] = json!(tune::QUICK);
 
     Ok(profile)
+}
+
+pub fn wants<'a>(profile: &'a Value, vanilla: &'a Value) -> &'a Value {
+    if profile["javaVersion"].is_object() { profile } else { vanilla }
 }
 
 fn runtime(Roots { ours: root, theirs }: &Roots, component: &str) -> Result<(PathBuf, Vec<File>), String> {
@@ -249,6 +313,16 @@ fn runtime(Roots { ours: root, theirs }: &Roots, component: &str) -> Result<(Pat
     Ok((ours.join("bin/java.exe"), parts(&ours)?))
 }
 
+/// Java 8 packs jars a little differently, so some of forges own checks only pass on a newer one
+pub fn spare(roots: &Roots, count: &(dyn Fn(u64, u64) + Sync)) -> Result<PathBuf, String> {
+
+    let (java, files) = runtime(roots, "java-runtime-gamma")?;
+
+    download::all(&files, count)?;
+
+    Ok(java)
+}
+
 fn objects(root: &Path, index: &Value) -> Result<Vec<File>, String> {
 
     let mut files = Vec::new();
@@ -278,12 +352,16 @@ fn bundled(root: &Path, game: &str) -> Result<Vec<File>, String> {
     all[game].as_array().into_iter().flatten().map(|m| File::new(m, inside(&folder, m["file"].as_str().unwrap_or_default())?)).collect()
 }
 
-pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
+pub fn plan(roots: &Roots, game: &str, loader: &str, java: &str) -> Result<Game, String> {
 
     let Roots { ours: root, theirs } = roots;
-    let id = format!("{game}-iceberg");
+    let id = loaders::id(game, loader);
     let vanilla = vanilla(roots, game)?;
-    let profile = iceberg(root, &id, game)?;
+    let profile = match loader {
+        "Vanilla" => Value::Null,
+        "Iceberg" => iceberg(root, &id, game)?,
+        _ => loaders::read(root, game, loader)?,
+    };
     let assets = vanilla["assetIndex"]["id"].as_str().unwrap_or("legacy").to_owned();
     let index = download::json(&File::new(&vanilla["assetIndex"], inside(root, &format!("assets/indexes/{assets}.json"))?)?)?;
     let jar = format!("versions/{game}/{game}.jar");
@@ -292,25 +370,45 @@ pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
 
     files.push(File::new(&vanilla["downloads"]["client"], inside(root, &jar)?)?);
 
-    let mut files: Vec<_> = files
-        .into_iter()
-        .map(|f| match f.path.strip_prefix(root).map(|p| theirs.join(p)) {
-            Ok(path) => f.or_from(path),
-            Err(_) => f,
-        })
-        .collect();
+    let borrow = |f: File| match f.path.strip_prefix(root).map(|p| theirs.join(p)) {
+        Ok(path) if !loaders::patched(loader) => f.or_from(path),
+        _ => f,
+    };
 
+    let mut files: Vec<_> = files.into_iter().map(borrow).collect();
     let classpath = files.iter().map(|f| f.path.clone()).collect();
+    let parts: Vec<_> = natives(&root.join("libraries"), &vanilla)?.into_iter().map(borrow).collect();
+    let natives = parts.iter().map(|f| f.path.clone()).collect();
 
-    let bundled = bundled(root, game)?;
+    files.extend(parts);
+    files.extend(loaders::made(root, &profile)?);
+
+    let client = &vanilla["logging"]["client"];
+    let mut log = None;
+
+    if let Some(name) = client["file"]["id"].as_str().filter(|_| old(&vanilla) && profile.get("logging").is_none()) {
+
+        let file = File::new(&client["file"], inside(root, &format!("assets/log_configs/{name}"))?)?;
+
+        log = client["argument"].as_str().map(|a| a.replace("${path}", &file.path.to_string_lossy()));
+        files.push(file);
+    }
+
+    let bundled = if loader == "Iceberg" { bundled(root, game)? } else { Vec::new() };
     let mods = bundled.iter().map(|f| f.path.clone()).collect();
 
     files.extend(bundled);
-    files.extend(objects(root, &index)?);
+
+    let objects = objects(root, &index)?;
+    let loose = index["virtual"] == true || index["map_to_resources"] == true;
+    let names = index["objects"].as_object().into_iter().flat_map(|all| all.keys().cloned());
+    let sounds = if loose { names.zip(objects.iter().map(|f| f.path.clone())).collect() } else { Vec::new() };
+
+    files.extend(objects);
 
     let java = if java.is_empty() {
 
-        let (java, parts) = runtime(roots, vanilla["javaVersion"]["component"].as_str().unwrap_or("jre-legacy"))?;
+        let (java, parts) = runtime(roots, wants(&profile, &vanilla)["javaVersion"]["component"].as_str().unwrap_or("jre-legacy"))?;
 
         files.extend(parts);
 
@@ -319,7 +417,11 @@ pub fn plan(roots: &Roots, game: &str, java: &str) -> Result<Game, String> {
         java.into()
     };
 
-    Ok(Game { id, vanilla, profile, assets, java, classpath, mods, files })
+    Ok(Game { id, vanilla, profile, assets, java, classpath, natives, sounds, log, mods, files })
+}
+
+fn old(vanilla: &Value) -> bool {
+    vanilla["releaseTime"].as_str().is_some_and(|t| t < SAFE)
 }
 
 #[cfg(windows)]
@@ -337,24 +439,92 @@ fn lock(root: &Path) -> Result<fs::File, String> {
     fs::File::create(root.join("install.lock")).map_err(|e| e.to_string())
 }
 
-fn prepare(roots: &Roots, game: &str, java: &str, say: &(dyn Fn(&'static str, Option<u64>) + Sync)) -> Result<Game, String> {
-
-    let Roots { ours: root, theirs } = roots;
-    let _lock = lock(root)?;
-    let ready = plan(roots, game, java)?;
+fn fetch(roots: &Roots, ready: &Game, say: Say) -> Result<(), String> {
 
     for file in &ready.files {
-        if let Ok(path) = file.path.strip_prefix(root.join("assets")) {
-            file.link(&theirs.join("assets").join(path));
+        if let Ok(path) = file.path.strip_prefix(&roots.ours) {
+            file.link(&roots.theirs.join(path));
         }
     }
 
-    download::all(&ready.files, &|done, total| say("Downloading", Some(done.min(total) * 100 / total.max(1))))?;
+    download::all(&ready.files, &|done, total| say("Downloading", Some(done.min(total) * 100 / total.max(1))))
+}
+
+fn unpack(ready: &Game, folder: &Path) -> Result<(), String> {
+
+    for path in &ready.natives {
+
+        let mut jar = Archive::open(path, &|name| !name.starts_with("META-INF/")).ok_or_else(|| format!("{} is damaged.", path.display()))?;
+        let parts: Vec<_> = jar.files().map(|(name, size)| (name.to_owned(), size)).collect();
+
+        for (name, size) in parts {
+
+            let file = inside(folder, &name)?;
+
+            if !file.metadata().is_ok_and(|m| m.len() == size) {
+                jar.unpack(&name, &file)?;
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn lay(sounds: &[(String, PathBuf)], folder: &Path) -> Result<(), String> {
+
+    for (name, object) in sounds {
+
+        let file = inside(folder, name)?;
+        let size = |path: &Path| path.metadata().map(|m| m.len()).ok();
+
+        if size(&file) != size(object) {
+            file.parent().map_or(Ok(()), fs::create_dir_all).and_then(|_| fs::copy(object, &file)).map_err(|e| format!("Could not save {}: {e}", file.display()))?;
+        }
+    }
+
+    Ok(())
+}
+
+fn prepare(roots: &Roots, game: &str, loader: &str, java: &str, home: &Path, say: Say) -> Result<Game, String> {
+
+    let root = &roots.ours;
+    let _lock = lock(root)?;
+
+    if !matches!(loader, "Vanilla" | "Iceberg") {
+
+        let base = || {
+
+            let ready = plan(roots, game, "Vanilla", java)?;
+
+            fetch(roots, &ready, say)?;
+
+            Ok(Base { client: ready.classpath.last().cloned().unwrap_or_default(), java: ready.java })
+        };
+
+        loaders::ready(roots, game, loader, &home.join("mods"), &base, say)?;
+    }
+
+    let mut ready = plan(roots, game, loader, java)?;
+
+    if loader == "Forge" && FIXED.contains(&game) {
+        ready.files.push(File { url: FIXER.into(), path: home.join("mods").join(game).join("legacyjavafixer-1.0.jar"), sha1: Some(FIXER_SUM.into()), size: Some(6245), squeeze: false });
+    }
+
+    fetch(roots, &ready, say)?;
 
     let folder = root.join("versions").join(&ready.id);
 
     fs::create_dir_all(folder.join("natives")).map_err(|e| e.to_string())?;
-    store(&folder.join(format!("{}.json", ready.id)), &serde_json::to_string_pretty(&ready.profile).map_err(|e| e.to_string())?)?;
+    unpack(&ready, &folder.join("natives"))?;
+    lay(&ready.sounds, &folder.join("assets"))?;
+
+    if !ready.sounds.is_empty() && !ready.vanilla["minecraftArguments"].as_str().is_some_and(|a| a.contains("--version")) {
+        lay(&ready.sounds, &home.join("resources"))?;
+    }
+
+    if loader == "Iceberg" {
+        store(&folder.join(format!("{}.json", ready.id)), &serde_json::to_string_pretty(&ready.profile).map_err(|e| e.to_string())?)?;
+    }
 
     say("Optimising", None);
     optimise(roots, &ready, java);
@@ -371,24 +541,32 @@ fn pass(time: u128) -> String {
 
 fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings: &Settings) -> Vec<String> {
 
+    let (version, loader) = loaders::split(&game.id);
+    let home = root.join("versions").join(&game.id);
     let path = |p: &Path| p.to_string_lossy().into_owned();
     let paths = |all: &[PathBuf]| all.iter().map(|p| path(p)).collect::<Vec<_>>().join(if cfg!(windows) { ";" } else { ":" });
     let size = settings.window.split_once(" × ").filter(|(w, h)| [w, h].iter().all(|n| n.parse::<u32>().is_ok()));
     let (width, height) = size.unwrap_or_default();
     let features: &[&str] = if size.is_some() { &["has_custom_resolution"] } else { &[] };
 
-    let values = HashMap::from([
+    let mut values = HashMap::from([
         ("auth_player_name", session.name.clone()),
         ("auth_uuid", session.id.clone()),
         ("auth_access_token", session.token.clone()),
+        ("auth_session", format!("token:{}:{}", session.token, session.id)),
+        ("user_type", "msa".into()),
+        ("user_properties", "{}".into()),
         ("auth_xuid", String::new()),
         ("clientid", String::new()),
-        ("version_name", game.id.clone()),
+        ("version_name", version.into()),
         ("version_type", game.vanilla["type"].as_str().unwrap_or("release").into()),
         ("game_directory", path(folder)),
         ("assets_root", path(&root.join("assets"))),
         ("assets_index_name", game.assets.clone()),
-        ("natives_directory", path(&root.join("versions").join(&game.id).join("natives"))),
+        ("game_assets", path(&home.join("assets"))),
+        ("natives_directory", path(&home.join("natives"))),
+        ("library_directory", path(&root.join("libraries"))),
+        ("classpath_separator", if cfg!(windows) { ";" } else { ":" }.into()),
         ("launcher_name", "iceberg".into()),
         ("launcher_version", env!("CARGO_PKG_VERSION").into()),
         ("classpath", paths(&game.classpath)),
@@ -400,25 +578,55 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
 
     let own = words(&settings.args);
 
-    out.extend(tune::flags(&game.vanilla, &own, settings.memory, settings::ram()));
+    out.extend(tune::flags(wants(&game.profile, &game.vanilla), &own, settings.memory, settings::ram()));
     out.extend(own);
-    out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
-    out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
-    out.push(format!("-Dice.home={}", path(&[folder.join(share::ICE), root.join("ice")].into_iter().find(|p| p.is_dir()).unwrap_or(root.join("ice")))));
 
-    if settings.discord && !presence::ID.is_empty() {
-        out.push(format!("-Dice.discord={}", presence::ID));
+    if loader == "Iceberg" {
+
+        out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
+        out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
+        out.push(format!("-Dice.home={}", path(&[folder.join(share::ICE), root.join("ice")].into_iter().find(|p| p.is_dir()).unwrap_or(root.join("ice")))));
+
+        if settings.discord && !presence::ID.is_empty() {
+            out.push(format!("-Dice.discord={}", presence::ID));
+        }
+    }
+
+    if loader == "Forge" && EARLY.iter().any(|v| version.starts_with(v)) {
+        out.push("-Dfml.earlyprogresswindow=false".into());
+    }
+
+    if old(&game.vanilla) {
+        out.push("-Dlog4j2.formatMsgNoLookups=true".into());
+        out.extend(game.log.clone());
     }
 
     if !game.mods.is_empty() {
         out.push(format!("-Dfabric.addMods={}", paths(&game.mods)));
     }
 
-    out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["jvm"], features, &values)));
-    out.push(game.profile["mainClass"].as_str().unwrap_or_default().into());
+    let plain = json!(["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"]);
+    let jvm = if game.vanilla["arguments"]["jvm"].is_array() { &game.vanilla["arguments"]["jvm"] } else { &plain };
+
+    out.extend([jvm, &game.profile["arguments"]["jvm"]].iter().flat_map(|list| arguments(list, features, &values)));
+    out.extend([&game.profile, &game.vanilla].iter().find_map(|v| v["mainClass"].as_str()).map(String::from));
+    values.insert("version_name", game.id.clone());
+
+    let line = [&game.profile, &game.vanilla].iter().find_map(|v| v["minecraftArguments"].as_str()).map(|line| line.split_whitespace().collect::<Vec<_>>());
+    let sized = line.as_ref().is_none_or(|line| line.contains(&"--version"));
+
+    if let Some(line) = &line {
+
+        out.extend(arguments(&json!(line), features, &values));
+
+        if size.is_some() && sized {
+            out.extend(["--width", width, "--height", height].map(String::from));
+        }
+    }
+
     out.extend([&game.vanilla, &game.profile].iter().flat_map(|v| arguments(&v["arguments"]["game"], features, &values)));
 
-    if settings.window == "Fullscreen" {
+    if settings.window == "Fullscreen" && sized {
         out.push("--fullscreen".into());
     }
 
@@ -476,10 +684,6 @@ fn visible(_: u32) -> bool {
 #[tauri::command]
 pub async fn launch(app: tauri::AppHandle, game: String, loader: String, instance: Option<String>, tell: Channel<Step>) -> Result<(), String> {
 
-    if loader != "Iceberg" {
-        return Err("Only Iceberg can launch for now.".into());
-    }
-
     if BUSY.swap(true, SeqCst) {
         return Err("The game is already running.".into());
     }
@@ -506,21 +710,26 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, instanc
 
         let open = || -> Result<(Child, Vec<File>), String> {
 
-            let ready = prepare(&roots, &game, &settings.java, &say)?;
+            let ready = prepare(&roots, &game, &loader, &settings.java, &folder, &say)?;
 
             let shared = root.join("ice");
             let own = folder.join(share::ICE);
-            let mut homes: Vec<_> = instances::folders(&root.join("instances")).into_iter().map(|(folder, _)| folder.join(share::ICE)).collect();
+            let folders = instances::folders(&root.join("instances"));
+            let source = folders.iter().find(|(f, ..)| f.file_name().is_some_and(|n| n == settings.share.as_str()));
 
-            if let Some(source) = instances::find(&root.join("instances"), &settings.share) {
-                share::share(&shared, &source, &folder, settings.ice)?;
+            if let Some((source, _, kind)) = source.filter(|(_, from, _)| share::modern(&root, from) && share::modern(&root, &game)) {
+                share::share(&shared, source, &folder, (kind == "Iceberg" && loader == "Iceberg").then_some(settings.ice))?;
             }
 
-            homes.push(shared.clone());
-            share::waypoints(&homes, if own.is_dir() { &own } else { &shared })?;
+            if loader == "Iceberg" {
+
+                let homes: Vec<_> = folders.iter().map(|(folder, ..)| folder.join(share::ICE)).chain([shared.clone()]).collect();
+
+                share::waypoints(&homes, if own.is_dir() { &own } else { &shared })?;
+            }
 
             if !ready.mods.is_empty() {
-                tune::options(&folder, settings::ram())?;
+                tune::options(&folder, settings::ram(), share::modern(&root, &game))?;
             }
 
             say("Starting", None);
@@ -622,6 +831,24 @@ mod tests {
     }
 
     #[test]
+    fn puts_ornithe_on_a_newer_java() {
+
+        let profile = json!({ "id": "x", "inheritsFrom": "1.8.9-vanilla", "arguments": { "jvm": ["-Da=1"] }, "libraries": [{ "name": "net.fabricmc:fabric-loader:0.20.1", "url": "https://maven.fabricmc.net/" }] });
+        let vanilla = json!({ "javaVersion": { "component": "jre-legacy", "majorVersion": 8 }, "libraries": [{ "name": "com.google.code.gson:gson:2.2.4" }, { "name": "java3d:vecmath:1.5.2" }] });
+        let newer = json!([{ "name": "com.google.code.gson:gson:2.10", "url": "https://libraries.minecraft.net/" }]);
+
+        let ready = refit(profile, &newer, "1.8.9-iceberg", "1.8.9").unwrap();
+        let files: Vec<_> = libraries(Path::new("libs"), &ready, &vanilla).unwrap().into_iter().map(|f| f.url).collect();
+
+        assert_eq!(files.iter().map(|u| u.rsplit('/').next().unwrap()).collect::<Vec<_>>(), ["gson-2.10.jar", "fabric-loader-0.20.1.jar", "vecmath-1.5.2.jar"]);
+        assert_eq!((&ready["id"], &ready["inheritsFrom"]), (&json!("1.8.9-iceberg"), &json!("1.8.9")));
+        assert_eq!(wants(&ready, &vanilla)["javaVersion"]["majorVersion"], 25);
+        assert_eq!(wants(&Value::Null, &vanilla)["javaVersion"]["majorVersion"], 8);
+        assert_eq!(arguments(&ready["arguments"]["jvm"], &[], &HashMap::new()), ["-Da=1"]);
+        assert!(refit(json!({}), &json!([]), "a", "b").is_err());
+    }
+
+    #[test]
     fn bundles_mods_only_where_they_fit() {
 
         let all: Value = serde_json::from_str(BUNDLED).unwrap();
@@ -634,6 +861,59 @@ mod tests {
             assert!(file.url.starts_with("https://cdn.modrinth.com/") && file.sha1.is_some_and(|s| s.len() == 40) && file.size.is_some());
             assert!(file.path.starts_with("root/bundled") && file.path.extension().is_some_and(|e| e == "jar"));
         }
+    }
+
+    #[test]
+    fn keeps_natives_off_the_classpath() {
+
+        let vanilla = json!({ "libraries": [
+            { "name": "org.lwjgl.lwjgl:lwjgl-platform:2.9.4", "natives": { SYSTEM: "natives-${arch}" }, "downloads": { "classifiers": { "natives-64": { "path": "lwjgl.jar", "url": "https://x/lwjgl.jar" } } } },
+            { "name": "org.lwjgl:lwjgl:3.2.2", "downloads": { "artifact": { "path": "a.jar", "url": "https://x/a.jar" } } },
+            { "name": "org.lwjgl:lwjgl:3.2.2", "natives": { "other": "natives-other" }, "downloads": { "artifact": { "path": "a.jar", "url": "https://x/a.jar" }, "classifiers": {} } },
+        ] });
+
+        assert_eq!(libraries(Path::new("libs"), &Value::Null, &vanilla).unwrap().iter().map(|f| f.path.clone()).collect::<Vec<_>>(), [Path::new("libs").join("a.jar")]);
+        assert_eq!(natives(Path::new("libs"), &vanilla).unwrap().iter().map(|f| f.path.clone()).collect::<Vec<_>>(), [Path::new("libs").join("lwjgl.jar")]);
+    }
+
+    #[test]
+    #[ignore = "downloads and starts the real game, ICEBERG_TRY=<folder>|<version>|<loader>"]
+    fn starts_for_real() {
+
+        let wanted = std::env::var("ICEBERG_TRY").unwrap();
+        let [folder, game, loader] = wanted.split('|').collect::<Vec<_>>()[..] else { panic!("{wanted}") };
+        let root = PathBuf::from(folder);
+        let home = instances::pick(&root.join("instances"), None, game, loader).unwrap();
+
+        fs::create_dir_all(root.join("cache")).unwrap();
+
+        let roots = Roots { theirs: root.join("theirs"), ours: root.clone() };
+        let begun = Instant::now();
+        let ready = loop {
+            match prepare(&roots, game, loader, "", &home, &|_, _| ()) {
+                Err(e) if e.starts_with("Another") => std::thread::sleep(Duration::from_secs(1)),
+                done => break done.unwrap(),
+            }
+        };
+        let session = Session { id: "a01e3843e5213998958af459800e4d11".into(), name: "Player".into(), token: "0".into() };
+        let settings = Settings { memory: 2048, ..Default::default() };
+
+        println!("{game} {loader} {} ready in {}s", ready.profile["build"], begun.elapsed().as_secs());
+
+        let mut child = start(&ready.java, &home, &command(&root, &home, &ready, &session, &settings)).unwrap();
+        let begun = Instant::now();
+
+        while child.try_wait().unwrap().is_none() && !visible(child.id()) && begun.elapsed() < PATIENCE {
+            std::thread::sleep(Duration::from_millis(150));
+        }
+
+        println!("window after {}s", begun.elapsed().as_secs());
+        std::thread::sleep(Duration::from_secs(25));
+
+        let end = child.try_wait().unwrap();
+        let _ = child.kill();
+
+        assert!(end.is_none(), "{game} {loader} closed with {end:?}");
     }
 
     #[test]

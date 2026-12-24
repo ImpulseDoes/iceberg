@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod account;
+mod archive;
 mod download;
 mod home;
 mod idle;
 mod instances;
 mod launch;
+mod loaders;
 mod optimise;
 mod presence;
 mod settings;
@@ -14,6 +16,7 @@ mod stats;
 mod textures;
 mod tray;
 mod tune;
+mod update;
 
 use home::home;
 use serde::de::IgnoredAny;
@@ -183,7 +186,9 @@ fn main() {
     builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(account::Turn::default())
+        .manage(update::Waiting::default())
         .setup(|app| {
 
             presence::start(home(app.handle()).is_ok_and(|home| settings::read(&home).discord));
@@ -212,11 +217,17 @@ fn main() {
             instances::open_instance,
             instances::add_content,
             instances::remove_content,
+            instances::toggle_mod,
+            instances::loose_mods,
+            instances::adopt_mods,
+            instances::delete_mod,
             account::account,
             account::sign_in,
             account::refresh_account,
             account::cancel_sign_in,
             account::sign_out,
+            update::find_update,
+            update::install_update,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Iceberg Client");

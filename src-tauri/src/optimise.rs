@@ -1,6 +1,7 @@
 use crate::{
     instances,
-    launch::{plan, Game, Roots, LOADER},
+    launch::{plan, wants, Game, Roots, LOADER},
+    loaders,
 };
 use std::{
     collections::HashSet,
@@ -22,8 +23,8 @@ pub fn optimise(roots: &Roots, ready: &Game, java: &str) {
 
     sweep(&root.join("cache"), WEEK, &|name| name.ends_with(".part"));
 
-    for (folder, game) in instances::folders(&root.join("instances")) {
-        instance(&folder, &game);
+    for (folder, game, loader) in instances::folders(&root.join("instances")) {
+        instance(&folder, &game, &loader);
     }
 
     let natives = root.join("versions").join(&ready.id).join("natives");
@@ -48,24 +49,28 @@ fn unused(roots: &Roots, ready: &Game, java: &str) -> Result<(), String> {
         keep.insert(root.join(format!("assets/indexes/{}.json", game.assets)));
 
         if java.is_empty() {
-            keep.insert(root.join(format!("runtime/{}.json", game.vanilla["javaVersion"]["component"].as_str().unwrap_or("jre-legacy"))));
+            keep.insert(root.join(format!("runtime/{}.json", wants(&game.profile, &game.vanilla)["javaVersion"]["component"].as_str().unwrap_or("jre-legacy"))));
         }
     };
 
     let versions = root.join("versions");
 
-    forget(&versions, &ready.id, &instances::folders(&root.join("instances")).into_iter().map(|(_, game)| game).collect());
+    let folders = instances::folders(&root.join("instances"));
+    let used: HashSet<_> = folders.iter().map(|(_, game, loader)| loaders::id(game, loader)).chain([ready.id.clone()]).collect();
+
+    forget(&versions, &used);
 
     let versions: Vec<_> = fs::read_dir(versions).map_err(|e| e.to_string())?.flatten().collect();
 
     for entry in &versions {
 
         let id = entry.file_name().to_string_lossy().into_owned();
+        let (game, loader) = loaders::split(&id);
 
         if id == ready.id {
             need(ready);
-        } else if let Some(game) = id.strip_suffix("-iceberg") {
-            need(&plan(roots, game, java)?);
+        } else if used.contains(&id) && entry.path().join(format!("{id}.json")).exists() {
+            need(&plan(roots, game, loader, java)?);
         }
     }
 
@@ -82,20 +87,21 @@ fn unused(roots: &Roots, ready: &Game, java: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn forget(versions: &Path, ready: &str, used: &HashSet<String>) {
+fn forget(versions: &Path, used: &HashSet<String>) {
+
+    let games: HashSet<_> = used.iter().map(|id| loaders::split(id).0).collect();
 
     for entry in fs::read_dir(versions).into_iter().flatten().flatten() {
 
         let id = entry.file_name().to_string_lossy().into_owned();
-        let game = id.strip_suffix("-iceberg").unwrap_or(&id);
 
-        if !used.contains(game) && !ready.starts_with(&format!("{game}-")) {
+        if !used.contains(&id) && !games.contains(id.as_str()) {
             let _ = fs::remove_dir_all(entry.path());
         }
     }
 }
 
-fn instance(folder: &Path, game: &str) {
+fn instance(folder: &Path, game: &str, loader: &str) {
 
     let fabric = folder.join(".fabric");
     let current = format!("minecraft-{game}-{LOADER}");
@@ -107,6 +113,10 @@ fn instance(folder: &Path, game: &str) {
 
     for name in ["mods", "resourcepacks", "shaderpacks"] {
         sweep(&folder.join(name), WEEK, &|name| name.ends_with(".part"));
+    }
+
+    if loader != "Iceberg" {
+        return;
     }
 
     for entry in fs::read_dir(fabric.join("remappedJars")).into_iter().flatten().flatten() {
@@ -237,7 +247,7 @@ mod tests {
         let mine = mine.map(|p| put(dir.join(p), 900));
         let fresh = put(dir.join("logs/2020-01-02-1.log.gz"), 1);
 
-        instance(&dir, "1.21.11");
+        instance(&dir, "1.21.11", "Iceberg");
 
         assert!(junk.iter().all(|p| !p.exists()));
         assert!(mine.iter().all(|p| p.exists()) && fresh.exists());
@@ -264,14 +274,14 @@ mod tests {
 
         let dir = folder("versions");
 
-        for id in ["1.21.4", "1.21.4-iceberg", "1.21.11", "1.21.11-iceberg", "26.4.1", "26.4.1-iceberg"] {
+        for id in ["1.21.4", "1.21.4-iceberg", "1.21.11", "1.21.11-iceberg", "1.21.11-forge", "26.4.1", "26.4.1-neoforge"] {
             put(dir.join(id).join("a.json"), 0);
         }
 
-        forget(&dir, "26.4.1-iceberg", &HashSet::from(["1.21.11".to_owned()]));
+        forget(&dir, &HashSet::from(["1.21.11-iceberg".to_owned(), "26.4.1-neoforge".to_owned()]));
 
-        assert!(!dir.join("1.21.4").exists() && !dir.join("1.21.4-iceberg").exists());
-        assert!(["1.21.11", "1.21.11-iceberg", "26.4.1", "26.4.1-iceberg"].iter().all(|id| dir.join(id).exists()));
+        assert!(!dir.join("1.21.4").exists() && !dir.join("1.21.4-iceberg").exists() && !dir.join("1.21.11-forge").exists());
+        assert!(["1.21.11", "1.21.11-iceberg", "26.4.1", "26.4.1-neoforge"].iter().all(|id| dir.join(id).exists()));
 
         fs::remove_dir_all(dir).unwrap();
     }

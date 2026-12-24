@@ -10,6 +10,8 @@ type Props = {
   title: string,
   kind: Kind,
   builds: Build[],
+  one: boolean,
+  whole: boolean,
   versions: Version[],
   target: Target,
   current?: string,
@@ -19,7 +21,7 @@ type Props = {
 
 const NEEDS = { mod: "No version for this", resourcepack: "No version for this", shader: "Needs a mod loader" }
 
-export function Adder({ project, title, kind, builds, versions, target, current, onChange, onNotify }: Props) {
+export function Adder({ project, title, kind, builds, one, whole, versions, target, current, onChange, onNotify }: Props) {
 
   const [instances, setInstances] = useState<Instance[]>()
   const [busy, setBusy] = useState<string>()
@@ -97,7 +99,7 @@ export function Adder({ project, title, kind, builds, versions, target, current,
     const has = i.content.find((c) => c.project === project)
     const build = best(builds, kind, i)
     const comes = bundles(project, i)
-    const swap = has && !comes && build && builds.length === 1 && has.version !== build.id
+    const swap = has && !comes && build && one && has.version !== build.id
 
     return (
       <li key={i.id}>
@@ -152,7 +154,7 @@ export function Adder({ project, title, kind, builds, versions, target, current,
             </div>
           </>
         ) : (
-          <p>This has no version Iceberg can install.</p>
+          <p>{whole ? "This has no version Iceberg can install." : "Checking the other versions"}</p>
         )}
       </form>
     </>

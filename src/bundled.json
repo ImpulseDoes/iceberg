@@ -1,4 +1,102 @@
 {
+  "1.8.9": [
+    {
+      "project": "QRMV06RW",
+      "title": "Argentum",
+      "file": "argentum-1.3.2.jar",
+      "url": "https://cdn.modrinth.com/data/QRMV06RW/versions/Cwu0SPxm/argentum-1.3.2.jar",
+      "sha1": "3223e4ce2dcec4593198f0f6b461dc4532ec80e8",
+      "size": 2056387
+    },
+    {
+      "project": "Tc8Lbsu7",
+      "title": "Argentum Extras",
+      "file": "argentum-extras-1.3.2.jar",
+      "url": "https://cdn.modrinth.com/data/Tc8Lbsu7/versions/KJeG66Gp/argentum-extras-1.3.2.jar",
+      "sha1": "1deb7a58fa3800d21155c0092992f86a29b7fbfa",
+      "size": 65034
+    },
+    {
+      "project": "hbSfT032",
+      "title": "Polydium",
+      "file": "Polydium-1.4.47.jar",
+      "url": "https://cdn.modrinth.com/data/hbSfT032/versions/NSWlYZIy/Polydium-1.4.47.jar",
+      "sha1": "1e7cac41a8377a31dd1a1a3b50a0d28789abb0b8",
+      "size": 129057
+    },
+    {
+      "project": "VIiRf1ei",
+      "title": "Sarcio",
+      "file": "Sarcio-1.2.1.jar",
+      "url": "https://cdn.modrinth.com/data/VIiRf1ei/versions/hYWAFIpP/Sarcio-1.2.1.jar",
+      "sha1": "88b86526ea1c25a04619fb09f332311d75dff936",
+      "size": 4046476
+    },
+    {
+      "project": "bd9cFfiC",
+      "title": "Lomka",
+      "file": "lomka-1.0.0-ornithe+1.8.9.jar",
+      "url": "https://cdn.modrinth.com/data/bd9cFfiC/versions/FY4hzW3U/lomka-1.0.0-ornithe%2B1.8.9.jar",
+      "sha1": "8508d859a80659229e2ceda79ace27b313785e1c",
+      "size": 107481
+    },
+    {
+      "project": "mL0gJygK",
+      "title": "Exploint",
+      "file": "exploint-1.1.0+mc1.8.9.jar",
+      "url": "https://cdn.modrinth.com/data/mL0gJygK/versions/tJQcfbYI/exploint-1.1.0%2Bmc1.8.9.jar",
+      "sha1": "6a2e3e80a10a6763d74ff9e1e914843b8b13ac0a",
+      "size": 13087
+    },
+    {
+      "project": "2ecVyZ49",
+      "title": "Ksyxis",
+      "file": "Ksyxis-1.4.6.jar",
+      "url": "https://cdn.modrinth.com/data/2ecVyZ49/versions/kzLBJQLn/Ksyxis-1.4.6.jar",
+      "sha1": "6de6271329e0c83e3ccc0512a0d3cfcc3e790d3f",
+      "size": 23873
+    },
+    {
+      "project": "zvNzKfGF",
+      "title": "Async Logger",
+      "file": "asynclogger-2.2.3+1.8.9-ornithe.jar",
+      "url": "https://cdn.modrinth.com/data/zvNzKfGF/versions/LQj9vOzN/asynclogger-2.2.3%2B1.8.9-ornithe.jar",
+      "sha1": "a6263dd3adf0da1f7db07218c4c0ca451493b1bd",
+      "size": 595329
+    },
+    {
+      "project": "wx17t6U9",
+      "title": "Pylon",
+      "file": "pylon-0.3.3.jar",
+      "url": "https://cdn.modrinth.com/data/wx17t6U9/versions/lerMc8P6/pylon-0.3.3.jar",
+      "sha1": "0b6c531a101dd3429a706dd1165d9be4977ee51e",
+      "size": 15420046
+    },
+    {
+      "project": "rCItxJku",
+      "title": "Dynamic FPS",
+      "file": "dynamic-fps-1.0.0.jar",
+      "url": "https://cdn.modrinth.com/data/rCItxJku/versions/DpiAzkoT/dynamic-fps-1.0.0.jar",
+      "sha1": "4b7de672ca2ec46b8a8e20862dd635ae025702eb",
+      "size": 196953
+    },
+    {
+      "project": "LIGlLgiL",
+      "title": "Mod Menu",
+      "file": "modmenu-0.5.0+mc1.8.9.jar",
+      "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/71EHHNXc/modmenu-0.5.0%2Bmc1.8.9.jar",
+      "sha1": "9a00d331a8dfe2f478bf6b5ae834f260bc03dbc0",
+      "size": 856141
+    },
+    {
+      "project": "EHGtwpJv",
+      "title": "Ornithe Standard Libraries",
+      "file": "ornithe-standard-libraries-0.28.0.jar",
+      "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+      "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03",
+      "size": 6094543
+    }
+  ],
   "1.21": [
     {
       "project": "AANobbMI",

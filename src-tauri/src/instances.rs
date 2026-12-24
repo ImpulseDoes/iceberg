@@ -17,8 +17,24 @@ const ICE: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/ice.rs"));
 const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
 const FRESH: [&str; 5] = [".fabric", "logs", "crash-reports", "launch.log", "instance.json"];
 const LONGEST: usize = 48;
+const OFF: &str = ".disabled";
+const OURS: &str = "ice.jar";
+const RUNNING: &str = "Close the game before you change its mods.";
 
 static GATE: Mutex<()> = Mutex::new(());
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+struct Past {
+    version: String,
+    number: String,
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+pub struct Loose {
+    file: String,
+    off: bool,
+    sha512: String,
+}
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Content {
@@ -28,6 +44,10 @@ pub struct Content {
     title: String,
     kind: String,
     file: String,
+    #[serde(default)]
+    off: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    before: Option<Past>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -93,7 +113,16 @@ fn read(root: &Path, id: &str) -> Result<Instance, String> {
     }
 
     let text = fs::read_to_string(root.join(id).join("instance.json")).map_err(|_| gone())?;
-    let instance: Instance = serde_json::from_str(&text).map_err(|e| format!("{id}/instance.json is damaged: {e}"))?;
+    let mut instance: Instance = serde_json::from_str(&text).map_err(|e| format!("{id}/instance.json is damaged: {e}"))?;
+
+    for content in &mut instance.content {
+        content.off = folder(&content.kind).is_ok_and(|dir| {
+
+            let dir = root.join(id).join(dir);
+
+            !dir.join(&content.file).exists() && dir.join(format!("{}{OFF}", content.file)).exists()
+        });
+    }
 
     Ok(Instance { id: id.into(), ..instance })
 }
@@ -114,8 +143,8 @@ pub fn list(root: &Path) -> Vec<Instance> {
     all
 }
 
-pub fn folders(root: &Path) -> Vec<(PathBuf, String)> {
-    list(root).into_iter().map(|i| (root.join(i.id), i.game)).collect()
+pub fn folders(root: &Path) -> Vec<(PathBuf, String, String)> {
+    list(root).into_iter().map(|i| (root.join(i.id), i.game, i.loader)).collect()
 }
 
 fn usual(game: &str, loader: &str) -> String {
@@ -301,10 +330,6 @@ fn equip(folder: &Path, game: &str, loader: &str) -> Result<(), String> {
     fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ice)).map_err(|e| format!("Could not add Ice: {e}"))
 }
 
-pub fn find(root: &Path, id: &str) -> Option<PathBuf> {
-    read(root, id).ok().map(|i| root.join(i.id))
-}
-
 pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<PathBuf, String> {
 
     let instance = match id {
@@ -323,28 +348,33 @@ pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<P
     Ok(folder)
 }
 
-fn fetch(agent: &ureq::Agent, item: &Download, draft: &Path) -> Result<(), String> {
+fn sum(mut from: impl Read, mut each: impl FnMut(&[u8]) -> std::io::Result<()>) -> std::io::Result<String> {
 
-    let title = &item.content.title;
-    let failed = |e: String| format!("Could not download {title}: {e}");
-    let mut body = agent.get(&item.url).call().map_err(|e| failed(e.to_string()))?.into_reader();
-    let mut file = fs::File::create(draft).map_err(|e| failed(e.to_string()))?;
     let mut hash = Sha512::new();
     let mut chunk = vec![0; 1 << 16];
 
     loop {
 
-        let n = body.read(&mut chunk).map_err(|e| failed(e.to_string()))?;
+        let n = from.read(&mut chunk)?;
 
         if n == 0 {
             break;
         }
 
         hash.update(&chunk[..n]);
-        file.write_all(&chunk[..n]).map_err(|e| failed(e.to_string()))?;
+        each(&chunk[..n])?;
     }
 
-    let sum: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn fetch(agent: &ureq::Agent, item: &Download, draft: &Path) -> Result<(), String> {
+
+    let title = &item.content.title;
+    let failed = |e: String| format!("Could not download {title}: {e}");
+    let body = agent.get(&item.url).call().map_err(|e| failed(e.to_string()))?.into_reader();
+    let mut file = fs::File::create(draft).map_err(|e| failed(e.to_string()))?;
+    let sum = sum(body, |part| file.write_all(part)).map_err(|e| failed(e.to_string()))?;
 
     if sum != item.sha512.to_lowercase() {
         return Err(failed("the file arrived damaged. Try again.".into()));
@@ -393,17 +423,28 @@ fn add(root: &Path, id: &str, items: Vec<Download>, source: &str) -> Result<Inst
         return Err(e);
     }
 
-    for (item, (draft, file)) in items.into_iter().zip(ready) {
+    for (item, (draft, mut file)) in items.into_iter().zip(ready) {
 
-        let new = item.content;
+        let mut new = item.content;
 
         if let Some(at) = instance.content.iter().position(|c| c.project == new.project) {
 
             let old = instance.content.remove(at);
 
-            if old.file != new.file {
+            if old.file != new.file || old.off {
                 erase(&home, &old)?;
             }
+
+            if old.off {
+                file = file.with_file_name(format!("{}{OFF}", new.file));
+            }
+
+            new.off = old.off;
+            new.before = if old.version == new.version {
+                old.before
+            } else {
+                Some(Past { version: old.version, number: old.number }).filter(|_| old.before.is_none_or(|b| b.version != new.version))
+            };
         }
 
         fs::rename(&draft, &file).map_err(|e| format!("Could not save {}: {e}", new.title))?;
@@ -420,10 +461,86 @@ fn erase(home: &Path, content: &Content) -> Result<(), String> {
         return Err(format!("{} has a file name Iceberg doesn't trust.", content.title));
     }
 
-    match fs::remove_file(home.join(folder(&content.kind)?).join(&content.file)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("Could not remove {}: {e}", content.title)),
-        _ => Ok(()),
+    let file = home.join(folder(&content.kind)?).join(&content.file);
+
+    for file in [file.with_file_name(format!("{}{OFF}", content.file)), file] {
+        match fs::remove_file(file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("Could not remove {}: {e}", content.title)),
+            _ => {}
+        }
     }
+
+    Ok(())
+}
+
+fn toggle(root: &Path, id: &str, file: &str, on: bool) -> Result<Instance, String> {
+
+    let instance = read(root, id)?;
+
+    if !plain(file) || file == OURS {
+        return Err(format!("Iceberg can't switch {file}."));
+    }
+
+    let live = root.join(id).join("mods").join(file);
+    let idle = live.with_file_name(format!("{file}{OFF}"));
+    let (from, to) = if on { (idle, live) } else { (live, idle) };
+
+    match (from.exists(), to.exists()) {
+        (true, false) => fs::rename(from, to).map_err(|e| format!("Could not switch {file}: {e}"))?,
+        (true, true) => return Err(format!("There are two copies of {file}. Delete one of them first.")),
+        (false, true) => {}
+        _ => return Err(format!("{file} is gone from the mods folder.")),
+    }
+
+    read(root, &instance.id)
+}
+
+fn loose(root: &Path, id: &str) -> Result<Vec<Loose>, String> {
+
+    let instance = read(root, id)?;
+    let mut out = Vec::new();
+
+    for entry in fs::read_dir(root.join(id).join("mods")).into_iter().flatten().flatten() {
+
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let file = name.strip_suffix(OFF).unwrap_or(&name);
+
+        if !file.ends_with(".jar") || file == OURS || instance.content.iter().any(|c| c.kind == "mod" && c.file == file) {
+            continue;
+        }
+
+        if let Ok(sha512) = fs::File::open(entry.path()).and_then(|f| sum(f, |_| Ok(()))) {
+            out.push(Loose { file: file.into(), off: file != name, sha512 });
+        }
+    }
+
+    out.sort_by_key(|l| l.file.to_lowercase());
+    out.dedup_by(|a, b| a.file == b.file);
+
+    Ok(out)
+}
+
+fn adopt(root: &Path, id: &str, items: Vec<Content>) -> Result<Instance, String> {
+
+    let mut instance = read(root, id)?;
+    let known = loose(root, id)?;
+
+    for item in items {
+        if item.kind == "mod" && known.iter().any(|l| l.file == item.file) && !instance.content.iter().any(|c| c.project == item.project) {
+            instance.content.push(item);
+        }
+    }
+
+    write(root, &instance)?;
+    read(root, id)
+}
+
+fn throw(root: &Path, id: &str, file: &str, bin: &dyn Fn(&Path) -> Result<(), String>) -> Result<(), String> {
+
+    let found = loose(root, id)?.into_iter().find(|l| l.file == file).ok_or_else(|| format!("{file} is gone from the mods folder."))?;
+    let name = if found.off { format!("{file}{OFF}") } else { found.file };
+
+    bin(&root.join(id).join("mods").join(name))
 }
 
 fn remove(root: &Path, id: &str, project: &str) -> Result<Instance, String> {
@@ -501,14 +618,50 @@ pub fn open_instance(app: tauri::AppHandle, id: String) -> Result<(), String> {
     tauri_plugin_opener::open_path(root.join(instance.id), None::<&str>).map_err(|e| e.to_string())
 }
 
+fn still() -> Result<(), String> {
+    if launch::busy() { Err(RUNNING.into()) } else { Ok(()) }
+}
+
 #[tauri::command]
 pub async fn add_content(app: tauri::AppHandle, id: String, items: Vec<Download>) -> Result<Instance, String> {
-    alone(app, move |root| add(root, &id, items, CDN)).await
+
+    alone(app, move |root| {
+
+        if read(root, &id)?.content.iter().any(|c| items.iter().any(|i| i.content.project == c.project)) {
+            still()?;
+        }
+
+        add(root, &id, items, CDN)
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn remove_content(app: tauri::AppHandle, id: String, project: String) -> Result<Instance, String> {
+    still()?;
     alone(app, move |root| remove(root, &id, &project)).await
+}
+
+#[tauri::command]
+pub async fn toggle_mod(app: tauri::AppHandle, id: String, file: String, on: bool) -> Result<Instance, String> {
+    still()?;
+    alone(app, move |root| toggle(root, &id, &file, on)).await
+}
+
+#[tauri::command]
+pub async fn loose_mods(app: tauri::AppHandle, id: String) -> Result<Vec<Loose>, String> {
+    alone(app, move |root| loose(root, &id)).await
+}
+
+#[tauri::command]
+pub async fn adopt_mods(app: tauri::AppHandle, id: String, items: Vec<Content>) -> Result<Instance, String> {
+    alone(app, move |root| adopt(root, &id, items)).await
+}
+
+#[tauri::command]
+pub async fn delete_mod(app: tauri::AppHandle, id: String, file: String) -> Result<(), String> {
+    still()?;
+    alone(app, move |root| throw(root, &id, &file, &recycle)).await
 }
 
 #[cfg(test)]
@@ -546,7 +699,7 @@ mod tests {
 
     fn item(source: &str, project: &str, file: &str, sha512: &str) -> Download {
 
-        let content = Content { project: project.into(), version: "v".into(), number: "1".into(), title: project.into(), kind: "mod".into(), file: file.into() };
+        let content = Content { project: project.into(), version: "v".into(), number: "1".into(), title: project.into(), kind: "mod".into(), file: file.into(), off: false, before: None };
 
         Download { content, url: format!("{source}{file}"), sha512: sha512.into() }
     }
@@ -591,6 +744,64 @@ mod tests {
     }
 
     #[test]
+    fn switches_updates_and_goes_back() {
+
+        let root = root("switch");
+        let source = serve(4);
+        let mods = root.join("a/mods");
+        let version = |file: &str, version: &str| {
+
+            let mut item = item(&source, "p", file, &jar());
+
+            item.content.version = version.into();
+            item.content.number = version.into();
+            vec![item]
+        };
+
+        create(&root, "a", "1.21", "Fabric").unwrap();
+        add(&root, "a", version("p1.jar", "1"), &source).unwrap();
+
+        assert!(toggle(&root, "a", "p1.jar", false).unwrap().content[0].off);
+        assert!(mods.join("p1.jar.disabled").exists() && !mods.join("p1.jar").exists());
+
+        add(&root, "a", version("p2.jar", "2"), &source).unwrap();
+
+        let content = read(&root, "a").unwrap().content;
+
+        assert!(content[0].off && mods.join("p2.jar.disabled").exists() && fs::read_dir(&mods).unwrap().count() == 1);
+        assert_eq!(content[0].before, Some(Past { version: "1".into(), number: "1".into() }));
+        assert!(!toggle(&root, "a", "p2.jar", true).unwrap().content[0].off);
+
+        add(&root, "a", version("p1.jar", "1"), &source).unwrap();
+        assert_eq!(read(&root, "a").unwrap().content[0].before, None);
+        assert_eq!(fs::read_dir(&mods).unwrap().count(), 1);
+
+        fs::write(mods.join("own.jar.disabled"), "jar").unwrap();
+        fs::write(mods.join(OURS), "ice").unwrap();
+        fs::write(mods.join("notes.txt"), "mine").unwrap();
+        assert_eq!(loose(&root, "a").unwrap(), [Loose { file: "own.jar".into(), off: true, sha512: jar() }]);
+        assert!(toggle(&root, "a", OURS, false).is_err() && toggle(&root, "a", "../p1.jar", false).is_err() && toggle(&root, "a", "gone.jar", false).is_err());
+
+        fs::write(mods.join("own.jar"), "newer").unwrap();
+        assert!(toggle(&root, "a", "own.jar", true).is_err() && toggle(&root, "a", "own.jar", false).is_err());
+        fs::remove_file(mods.join("own.jar")).unwrap();
+
+        let known = |project: &str, file: &str| item(&source, project, file, "").content;
+
+        assert_eq!(adopt(&root, "a", vec![known("own", "own.jar"), known("p", "own.jar"), known("x", "missing.jar")]).unwrap().content.len(), 2);
+        assert!(loose(&root, "a").unwrap().is_empty() && read(&root, "a").unwrap().content[1].off);
+
+        fs::write(mods.join("trash.jar"), "x").unwrap();
+        throw(&root, "a", "trash.jar", &|f| fs::remove_file(f).map_err(|e| e.to_string())).unwrap();
+        assert!(!mods.join("trash.jar").exists() && throw(&root, "a", "p1.jar", &|_| Ok(())).is_err());
+
+        remove(&root, "a", "own").unwrap();
+        assert!(!mods.join("own.jar.disabled").exists());
+
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn puts_ice_only_in_iceberg() {
 
         let root = root("ice");
@@ -622,11 +833,11 @@ mod tests {
 
         let drop = |game: &str| ice(game).and_then(|jar| ICE.iter().find(|(_, all)| *all == jar)).map(|(drop, _)| *drop);
 
-        for (game, wanted) in [("1.21", "1.21"), ("1.21.1", "1.21"), ("1.21.3", "1.21.2"), ("1.21.8", "1.21.6"), ("1.21.10", "1.21.9"), ("1.21.11", "1.21.11"), ("26.1.2", "26.1"), ("26.4.1", "26.4")] {
+        for (game, wanted) in [("1.21", "1.21"), ("1.21.1", "1.21"), ("1.21.3", "1.21.2"), ("1.21.8", "1.21.6"), ("1.21.10", "1.21.9"), ("1.21.11", "1.21.11"), ("26.1.2", "26.1"), ("26.4.1", "26.4"), ("1.8.9", "1.8.9")] {
             assert_eq!(drop(game), Some(wanted), "{game}");
         }
 
-        assert!(["1.20.6", "26.5", "27.1", "26w14a", "1.21-pre1", ""].iter().all(|game| ice(game).is_none()));
+        assert!(["1.20.6", "1.8.8", "1.12.2", "26.5", "27.1", "26w14a", "1.21-pre1", ""].iter().all(|game| ice(game).is_none()));
         assert!(ICE.iter().all(|(_, jar)| jar.starts_with(b"PK")));
     }
 

@@ -41,7 +41,7 @@ impl File {
     }
 
     pub fn same(&self, path: &Path) -> bool {
-        self.fits(path) && self.sha1.is_some() && fs::File::open(path).ok().and_then(|f| sum(f, |_| Ok(())).ok()) == self.sha1
+        self.fits(path) && self.sha1.is_some() && hash(path) == self.sha1
     }
 
     pub fn or_from(self, path: PathBuf) -> Self {
@@ -80,6 +80,10 @@ fn sum(mut from: impl Read, mut each: impl FnMut(&[u8]) -> Result<(), String>) -
     }
 
     Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+pub fn hash(path: &Path) -> Option<String> {
+    fs::File::open(path).ok().and_then(|f| sum(f, |_| Ok(())).ok())
 }
 
 pub fn agent() -> ureq::Agent {

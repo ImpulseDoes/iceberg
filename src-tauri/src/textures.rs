@@ -1,30 +1,16 @@
+use crate::archive::Archive;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use flate2::read::DeflateDecoder;
 use serde_json::Value;
 use std::{
-    collections::{BTreeMap, HashMap},
-    fs::{self, File},
-    io::{Read, Seek, SeekFrom},
+    collections::BTreeMap,
+    fs,
     path::Path,
 };
 
 const PREFIX: &str = "assets/minecraft/";
 const LIMIT: u64 = 1 << 20;
 
-struct Entry {
-    at: u64,
-    packed: u64,
-    deflated: bool,
-}
-
-pub struct Pack {
-    file: File,
-    entries: HashMap<String, Entry>,
-}
-
-fn number(bytes: &[u8], at: usize, size: usize) -> Option<u64> {
-    Some(bytes.get(at..at + size)?.iter().rev().fold(0, |all, b| all << 8 | u64::from(*b)))
-}
+pub struct Pack(Archive);
 
 fn bare(id: &str) -> &str {
     id.strip_prefix("minecraft:").unwrap_or(id)
@@ -74,62 +60,15 @@ impl Pack {
     }
 
     fn open(jar: &Path) -> Option<Self> {
-
-        let mut file = File::open(jar).ok()?;
-        let size = file.metadata().ok()?.len();
-        let mut tail = Vec::new();
-
-        file.seek(SeekFrom::Start(size.saturating_sub(66_000))).ok()?;
-        file.read_to_end(&mut tail).ok()?;
-
-        let end = tail.windows(4).rposition(|w| w == b"PK\x05\x06")?;
-        let length = number(&tail, end + 12, 4)?;
-        let mut list = Vec::new();
-
-        file.seek(SeekFrom::Start(number(&tail, end + 16, 4)?)).ok()?;
-        (&mut file).take(length).read_to_end(&mut list).ok()?;
-
-        let mut entries = HashMap::new();
-        let mut at = 0;
-
-        while list.get(at..at + 4) == Some(b"PK\x01\x02") {
-
-            let [name, extra, comment] = [28, 30, 32].map(|o| number(&list, at + o, 2).unwrap_or(0) as usize);
-            let title = String::from_utf8_lossy(list.get(at + 46..at + 46 + name)?);
-
-            if let Some(short) = title.strip_prefix(PREFIX).filter(|n| n.starts_with("textures/") || n.starts_with("models/")) {
-                entries.insert(short.to_string(), Entry { at: number(&list, at + 42, 4)?, packed: number(&list, at + 20, 4)?, deflated: number(&list, at + 10, 2)? == 8 });
-            }
-
-            at += 46 + name + extra + comment;
-        }
-
-        Some(Self { file, entries })
+        Archive::open(jar, &|name| name.strip_prefix(PREFIX).is_some_and(|n| n.starts_with("textures/") || n.starts_with("models/"))).map(Self)
     }
 
     fn has(&self, name: &str) -> bool {
-        self.entries.contains_key(name)
+        self.0.has(&format!("{PREFIX}{name}"))
     }
 
     fn read(&mut self, name: &str) -> Option<Vec<u8>> {
-
-        let entry = self.entries.get(name)?;
-        let mut head = [0; 30];
-
-        self.file.seek(SeekFrom::Start(entry.at)).ok()?;
-        self.file.read_exact(&mut head).ok()?;
-        self.file.seek(SeekFrom::Current((number(&head, 26, 2)? + number(&head, 28, 2)?) as i64)).ok()?;
-
-        let raw = (&mut self.file).take(entry.packed);
-        let mut out = Vec::new();
-
-        if entry.deflated {
-            DeflateDecoder::new(raw).take(LIMIT).read_to_end(&mut out).ok()?;
-        } else {
-            raw.take(LIMIT).read_to_end(&mut out).ok()?;
-        }
-
-        Some(out)
+        self.0.read(&format!("{PREFIX}{name}"), LIMIT)
     }
 
     fn picture(&mut self, name: &str) -> Option<String> {
@@ -196,28 +135,7 @@ impl Pack {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
-
-    fn jar(files: &[(&str, &str)]) -> Vec<u8> {
-
-        let (mut out, mut list) = (Vec::new(), Vec::new());
-
-        for (name, text) in files {
-
-            let name = format!("{PREFIX}{name}");
-            let sizes = [(text.len() as u32).to_le_bytes(), (text.len() as u32).to_le_bytes()].concat();
-            let at = out.len() as u32;
-
-            out.extend([b"PK\x03\x04".as_slice(), &[0; 14], &sizes, &(name.len() as u16).to_le_bytes(), &[0; 2], name.as_bytes(), text.as_bytes()].concat());
-            list.extend([b"PK\x01\x02".as_slice(), &[0; 16], &sizes, &(name.len() as u16).to_le_bytes(), &[0; 12], &at.to_le_bytes(), name.as_bytes()].concat());
-        }
-
-        let at = out.len() as u32;
-
-        out.extend([list.as_slice(), b"PK\x05\x06", &[0; 8], &(list.len() as u32).to_le_bytes(), &at.to_le_bytes(), &[0; 2]].concat());
-
-        out
-    }
+    use crate::archive::zip;
 
     #[test]
     fn finds_the_faces_of_a_block() {
@@ -240,7 +158,10 @@ mod tests {
             ("models/block/loop.json", r##"{"parent":"block/loop","textures":{"up":"#up","north":"#up","east":"#up"}}"##),
         ];
 
-        File::create(folder.join("26.4.1.jar")).unwrap().write_all(&jar(&files)).unwrap();
+        let files: Vec<_> = files.map(|(name, text)| (format!("{PREFIX}{name}"), text)).into();
+        let files: Vec<_> = files.iter().map(|(name, text)| (name.as_str(), *text)).collect();
+
+        fs::write(folder.join("26.4.1.jar"), zip(&files)).unwrap();
 
         let mut pack = Pack::newest(&root).unwrap();
         let png = |text: &str| format!("data:image/png;base64,{}", STANDARD.encode(text));

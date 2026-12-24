@@ -5,9 +5,11 @@ import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
 import type { Instance } from "./modrinth"
 import { BLUR, SCALES, type Machine, type Prefs } from "./prefs"
+import type { Renewal } from "./update"
 
 type Props = {
   machine: Machine,
+  update: Renewal,
   instances?: Instance[],
   onChange: (next: Partial<Prefs>) => void,
   onReload: () => void,
@@ -81,7 +83,7 @@ function Switch({ label, on, disabled, onChange }: { label: string, on: boolean,
 
 }
 
-export function Settings({ machine, instances = [], onChange, onReload, onNotify }: Props) {
+export function Settings({ machine, update, instances = [], onChange, onReload, onNotify }: Props) {
 
   const { values, defaults, ram, folder, cache } = machine
   const [args, setArgs] = useState(values.args)
@@ -180,11 +182,27 @@ export function Settings({ machine, instances = [], onChange, onReload, onNotify
         <Line name="Parallax" about="The Home background shifts a little with your cursor.">
           <Switch label="Parallax" on={values.motion && values.parallax} disabled={!values.motion} onChange={(parallax) => onChange({ parallax })} />
         </Line>
-        <Line name="Old menu" about="Bring back the Home screen with version cards at the bottom.">
+        <Line name="Old menu" about="Bring back the old Home, Versions and Browse screens.">
           <Switch label="Old menu" on={values.classic} onChange={(classic) => onChange({ classic })} />
         </Line>
         <Line name="Discord status" about="Show friends what you play in Iceberg.">
           <Switch label="Discord status" on={values.discord} onChange={(discord) => onChange({ discord })} />
+        </Line>
+      </Group>
+      <Group name="Updates">
+        <Line name={`Iceberg ${machine.version}`} about={update.ready ? `Version ${update.ready} is ready. Iceberg restarts to install it.` : update.fresh ? "This is the newest version." : "New versions come from GitHub."}>
+          {update.ready ? (
+            <button className="primary" disabled={update.busy} onClick={update.install}>
+              {update.busy ? "Updating" : "Restart to update"}
+            </button>
+          ) : (
+            <button className="secondary" disabled={update.busy} onClick={update.look}>
+              {update.busy ? "Checking" : "Check for updates"}
+            </button>
+          )}
+        </Line>
+        <Line name="Automatic updates" about="Download new versions in the background.">
+          <Switch label="Automatic updates" on={values.updates} onChange={(updates) => onChange({ updates })} />
         </Line>
       </Group>
       <Group name="Storage">

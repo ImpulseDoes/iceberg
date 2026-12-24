@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { Blank, Copy, Dots, Folder, Pencil, Trash } from "./icons"
+import { Blank, Box, Copy, Dots, Folder, Pencil, Trash } from "./icons"
 import { useMenu } from "./menu"
 
 type Props = {
   own: boolean,
+  onMods: () => void,
   onRename: () => void,
   onDuplicate: () => void,
   onFresh: () => void,
@@ -11,12 +12,13 @@ type Props = {
   onDelete: () => void,
 }
 
-export function More({ own, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
+export function More({ own, onMods, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
 
   const { open, setOpen, root, keys } = useMenu()
   const [sure, setSure] = useState(false)
 
   const deeds = [
+    ["Mods and packs", <Box />, onMods],
     ["Rename", <Pencil />, onRename],
     ["Duplicate", <Copy />, onDuplicate],
     ["New empty instance", <Blank />, onFresh],
@@ -32,7 +34,7 @@ export function More({ own, onRename, onDuplicate, onFresh, onFolder, onDelete }
 
   return (
     <div className="menu" ref={root} onKeyDown={keys}>
-      <button type="button" className="secondary icon" data-hint="Rename, duplicate and more" data-hint-side="right" aria-haspopup="menu" aria-expanded={open} aria-label="Instance options" onClick={() => (setSure(false), setOpen(!open))}>
+      <button type="button" className="secondary icon" data-hint="Mods, rename and more" data-hint-side="right" aria-haspopup="menu" aria-expanded={open} aria-label="Instance options" onClick={() => (setSure(false), setOpen(!open))}>
         <Dots />
       </button>
       {open && (

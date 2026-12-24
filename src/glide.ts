@@ -7,7 +7,7 @@ const SLOP = 5
 const THROW = 0.2
 const FLICK = 250
 
-export function useGlide(ref: RefObject<HTMLElement | null>, pitch?: RefObject<number>) {
+export function useGlide(ref: RefObject<HTMLElement | null>, pitch?: RefObject<number>, roll = true) {
 
   const s = useRef({ pos: 0, speed: 0, target: 0, then: 0, frame: 0, rest: 0 }).current
 
@@ -167,7 +167,8 @@ export function useGlide(ref: RefObject<HTMLElement | null>, pitch?: RefObject<n
 
     }
 
-    el.addEventListener("wheel", wheel, { passive: false })
+    if (roll) el.addEventListener("wheel", wheel, { passive: false })
+
     el.addEventListener("pointerdown", down)
     el.addEventListener("lostpointercapture", drop)
 
@@ -208,7 +209,7 @@ export function useGlide(ref: RefObject<HTMLElement | null>, pitch?: RefObject<n
 
     }
 
-  }, [ref, pitch, glide, s])
+  }, [ref, pitch, roll, glide, s])
 
   return glide
 

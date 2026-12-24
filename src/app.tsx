@@ -2,7 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core"
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Backdrop } from "./backdrop"
-import { Browse } from "./browse"
+import { Browse, type Tab } from "./browse"
 import { buildCatalog, groupFamilies, LOADERS, usual, type Loader, type Raw, type Version } from "./catalog"
 import { Hint } from "./hint"
 import { Home, type Slot } from "./home"
@@ -15,6 +15,7 @@ import { Profile, useProfile, Who } from "./profile"
 import { Settings } from "./settings"
 import { Stage } from "./stage"
 import { Stats } from "./stats"
+import { useUpdate } from "./update"
 import { Versions } from "./versions"
 
 export type Pick = {
@@ -54,6 +55,7 @@ const defaultLoader = (v: Version, wanted: Loader = "Fabric"): Loader => (v.load
 export function App() {
 
   const [page, setPage] = useState<Page>("Home")
+  const [tab, setTab] = useState<Tab>("mod")
   const [raw, setRaw] = useState<Raw>()
   const [error, setError] = useState<string>()
   const [saved, setSaved] = useState<Saved | null>(restore)
@@ -63,6 +65,7 @@ export function App() {
   const timer = useRef(0)
   const self = useProfile()
   const prefs = machine?.values
+  const update = useUpdate(prefs?.updates, (text) => notify(text))
 
   const load = useCallback(() => {
 
@@ -291,7 +294,6 @@ export function App() {
 
   const launch = async ({ id, loader, instance }: Pick) => {
 
-    if (loader !== "Iceberg") return notify("Only Iceberg can launch for now. It runs on 1.21 and newer.")
     if (run) return notify("The game is already running.")
 
     const tell = new Channel<Step>((step) => setRun({ id, loader, instance, ...step }))
@@ -315,6 +317,8 @@ export function App() {
       versions={versions}
       selected={pick.id}
       onChoose={choose}
+      classic={!!prefs?.classic}
+      drift={drift}
       shelf={{
         installs,
         picks: saved?.picks ?? {},
@@ -336,12 +340,17 @@ export function App() {
         </div>
         <nav data-tauri-drag-region>
           {PAGES.map((p) => (
-            <button key={p} aria-current={page === p ? "page" : undefined} onClick={() => setPage(p)}>
+            <button key={p} aria-current={page === p ? "page" : undefined} onClick={() => (p === "Browse" && page !== p && setTab("mod"), setPage(p))}>
               {p}
             </button>
           ))}
         </nav>
         <div className="controls">
+          {update.ready && (
+            <button className="renew" disabled={update.busy} data-hint={`Iceberg ${update.ready} is ready`} data-hint-side="bottom" onClick={update.install}>
+              <span>{update.busy ? "Updating" : "Restart to update"}</span>
+            </button>
+          )}
           <button className="gear" aria-label="Settings" aria-current={page === "Settings" ? "page" : undefined} data-hint="Settings" data-hint-side="bottom" onClick={() => (measure(), setPage("Settings"))}>
             <Gear />
           </button>
@@ -363,7 +372,7 @@ export function App() {
         {page === "Account" ? (
           <Profile {...self} />
         ) : page === "Settings" ? (
-          machine && <Settings machine={machine} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
+          machine && <Settings machine={machine} update={update} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
         ) : page === "Stats" ? stats : pick ? (
           <>
             {page === "Home" && (
@@ -379,6 +388,7 @@ export function App() {
                 onLoader={setLoader}
                 onAll={() => setPage("Versions")}
                 onLaunch={() => launch(pick)}
+                onMods={() => (setTab("installed"), setPage("Browse"))}
                 onRename={(name) => rename(pick, name)}
                 onDuplicate={() => duplicate(pick)}
                 onFresh={() => fresh(pick)}
@@ -387,7 +397,7 @@ export function App() {
               />
             )}
             {page === "Versions" && library}
-            {page === "Browse" && <Browse version={pick.version} versions={versions} loader={pick.loader} instance={pick.instance} instances={instances} onLoader={setLoader} onChange={look} onNotify={notify} />}
+            {page === "Browse" && <Browse key={tab} version={pick.version} versions={versions} loader={pick.loader} instance={pick.instance} instances={instances} start={tab} classic={!!prefs?.classic} onLoader={setLoader} onChange={look} onNotify={notify} />}
           </>
         ) : (
           <main className="wait">

@@ -11,6 +11,7 @@ pub const ICE: &str = "config/ice";
 const STATE: &str = "share.json";
 const WAYPOINTS: &str = "waypoints";
 const OWN: [&str; 6] = ["version", "resourcePacks", "incompatibleResourcePacks", "lastServer", "startedCleanly", "preferredGraphicsBackend"];
+const FLAT: &str = "2018-07-18";
 const SAVED: &str = "key_key.attack";
 const PEOPLE: [&str; 2] = ["key_key.socialInteractions", "key_key.otherPlayers"];
 const PRESET: &str = "graphicsPreset";
@@ -255,15 +256,27 @@ pub fn waypoints(homes: &[PathBuf], own: &Path) -> Result<(), String> {
     Ok(())
 }
 
-pub fn share(shared: &Path, source: &Path, folder: &Path, ice: bool) -> Result<(), String> {
+pub fn modern(root: &Path, game: &str) -> bool {
 
-    seed(shared, &source.join(ICE))?;
+    let text = fs::read_to_string(root.join(format!("versions/{game}/{game}.json"))).unwrap_or_default();
+    let version: Value = serde_json::from_str(&text).unwrap_or_default();
+
+    version["releaseTime"].as_str().is_some_and(|t| t >= FLAT)
+}
+
+pub fn share(shared: &Path, source: &Path, folder: &Path, ice: Option<bool>) -> Result<(), String> {
+
+    if ice.is_some() {
+        seed(shared, &source.join(ICE))?;
+    }
 
     if source == folder {
         return Ok(());
     }
 
-    seed(shared, &folder.join(ICE))?;
+    if ice.is_some() {
+        seed(shared, &folder.join(ICE))?;
+    }
 
     let id = source.file_name().unwrap_or_default().to_string_lossy();
     let file = folder.join("options.txt");
@@ -291,7 +304,7 @@ pub fn share(shared: &Path, source: &Path, folder: &Path, ice: bool) -> Result<(
         state["options"] = given.into();
     }
 
-    if ice {
+    if ice == Some(true) {
 
         let theirs = load(&source.join(ICE))?;
         let Ice { order, state: next } = blend(state.get("ice"), &theirs, &load(&folder.join(ICE))?);
@@ -387,7 +400,7 @@ mod tests {
         let file = |all: Value| json!({ "version": 1, "active": 0, "profiles": all }).to_string();
         let main = |zoom: u32, size: u32| json!({ "name": "Main", "mods": { "zoom": { "by": zoom }, "fps": { "size": size, "spot": [0.0, 1.0] } } });
         let read = || serde_json::from_str::<Value>(&fs::read_to_string(b.join(ICE).join("profiles.json")).unwrap()).unwrap();
-        let go = || share(&shared, &a, &b, true).unwrap();
+        let go = || share(&shared, &a, &b, Some(true)).unwrap();
 
         put(shared.join("profiles.json"), &file(json!([main(1, 100)])));
         put(shared.join("ice.properties"), "menu=on\nsway=on\n");
@@ -410,14 +423,14 @@ mod tests {
         assert_eq!(fs::read_to_string(b.join(ICE).join("ice.properties")).unwrap(), "menu=off\nsway=off\n");
 
         put(a.join(ICE).join("profiles.json"), &file(json!([main(9, 200)])));
-        share(&shared, &a, &b, false).unwrap();
+        share(&shared, &a, &b, Some(false)).unwrap();
         assert_eq!(read()["profiles"][0], main(5, 200));
         go();
         assert_eq!((read()["profiles"][0].clone(), read()["profiles"].as_array().unwrap().len()), (main(9, 200), 2));
         assert_eq!(serde_json::from_str::<Value>(&fs::read_to_string(shared.join("profiles.json")).unwrap()).unwrap()["profiles"], json!([main(1, 100)]));
 
         put(b.join(ICE).join("profiles.json"), "broken");
-        assert!(share(&shared, &a, &b, true).is_err());
+        assert!(share(&shared, &a, &b, Some(true)).is_err());
         assert_eq!(fs::read_to_string(b.join(ICE).join("profiles.json")).unwrap(), "broken");
 
         fs::remove_dir_all(dir).unwrap();
@@ -432,19 +445,19 @@ mod tests {
 
         put(b.join("options.txt"), OLD);
         put(a.join("options.txt"), "renderDistance:2\n");
-        share(&shared, &a, &b, true).unwrap();
+        share(&shared, &a, &b, Some(true)).unwrap();
         assert_eq!(read("options.txt"), OLD);
 
         put(a.join("options.txt"), NEW);
         put(c.join("options.txt"), &NEW.replace("renderDistance:20", "renderDistance:3"));
-        share(&shared, &a, &b, true).unwrap();
+        share(&shared, &a, &b, Some(true)).unwrap();
         assert!(read("options.txt").contains("renderDistance:20\n"));
 
         put(b.join("options.txt"), &read("options.txt").replace("renderDistance:20", "renderDistance:7"));
-        share(&shared, &a, &b, true).unwrap();
+        share(&shared, &a, &b, Some(true)).unwrap();
         assert!(read("options.txt").contains("renderDistance:7\n"));
 
-        share(&shared, &c, &b, true).unwrap();
+        share(&shared, &c, &b, Some(true)).unwrap();
         assert!(read("options.txt").contains("renderDistance:3\n"));
         assert_eq!(read("options.before-share.txt"), OLD);
 

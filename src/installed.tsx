@@ -8,7 +8,7 @@ export type Install = {
   loader: Loader,
 }
 
-type Props = {
+export type Shelf = {
   installs: Install[],
   picks: Record<string, { id: string, loader: Loader }>,
   selected: string,
@@ -23,7 +23,7 @@ const SIZES = "((min-width: 1400px) or (min-height: 900px)) 1920px, 720px"
 const sources = (art: Art) => ({ src: art.thumb, srcSet: `${art.thumb} 720w, ${art.url} 1920w`, sizes: SIZES })
 const name = (i: Install) => usual(i.version.id, i.loader)
 
-export function Installed({ installs, picks, selected, run, tall, onPick, onView, onLaunch }: Props) {
+export function Installed({ installs, picks, selected, run, tall, onPick, onView, onLaunch }: Shelf) {
 
   const families = [...new Set(installs.map((i) => i.version.family))].map((family) => {
 
