@@ -336,11 +336,11 @@ export function App() {
         </div>
       </header>
 
-      {pick && <Backdrop art={pick.version.art} deep={page !== "Home"} />}
+      {pick && <Backdrop art={pick.version.art} deep={page !== "Home"} drift={!!prefs?.motion && prefs.parallax} />}
       {page === "Account" ? (
         <Profile {...self} />
       ) : page === "Settings" ? (
-        machine && <Settings machine={machine} onChange={prefer} onReload={measure} onNotify={notify} />
+        machine && <Settings machine={machine} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
       ) : pick ? (
         <>
           {page === "Home" && (

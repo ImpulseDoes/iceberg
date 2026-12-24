@@ -529,7 +529,8 @@ nav button[aria-current]::after {
 
 .backdrop {
   position: fixed;
-  inset: 0;
+  inset: -1.2vw;
+  will-change: transform;
   background: var(--abyss);
 }
 
@@ -2087,6 +2088,10 @@ nav button[aria-current]::after {
 .line .menu [role="menu"] {
   left: auto;
   right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(181 226 251 / 0.35) transparent;
 }
 
 .memory {
@@ -2149,6 +2154,11 @@ nav button[aria-current]::after {
   border-radius: 4px;
   background: #fff;
   transition: transform 0.2s var(--ease);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .switch[aria-checked="true"] {

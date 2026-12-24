@@ -3,10 +3,12 @@ import { useEffect, useState } from "react"
 import { LOADERS } from "./catalog"
 import { LoaderIcon } from "./icons"
 import { Menu } from "./menu"
+import type { Instance } from "./modrinth"
 import { BLUR, SCALES, type Machine, type Prefs } from "./prefs"
 
 type Props = {
   machine: Machine,
+  instances?: Instance[],
   onChange: (next: Partial<Prefs>) => void,
   onReload: () => void,
   onNotify: (text: string) => void,
@@ -73,17 +75,18 @@ function Line({ name, about, children }: { name: string, about: string, children
   )
 }
 
-function Switch({ label, on, onChange }: { label: string, on: boolean, onChange: (on: boolean) => void }) {
+function Switch({ label, on, disabled, onChange }: { label: string, on: boolean, disabled?: boolean, onChange: (on: boolean) => void }) {
 
-  return <button className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
+  return <button className="switch" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} />
 
 }
 
-export function Settings({ machine, onChange, onReload, onNotify }: Props) {
+export function Settings({ machine, instances = [], onChange, onReload, onNotify }: Props) {
 
   const { values, defaults, ram, folder, cache } = machine
   const [args, setArgs] = useState(values.args)
   const [sure, setSure] = useState(false)
+  const source = instances.find((i) => i.id === values.share)
   const fail = (e: unknown) => onNotify(String(e))
 
   useEffect(() => setArgs(values.args), [values.args])
@@ -156,6 +159,14 @@ export function Settings({ machine, onChange, onReload, onNotify }: Props) {
           <Switch label="Show versions from the official launcher" on={values.minecraft} onChange={(minecraft) => onChange({ minecraft })} />
         </Line>
       </Group>
+      <Group name="Share Profiles">
+        <Line name="Game settings" about={source ? "What you change there reaches the other versions. Their own changes stay." : "Pick a version and the others will follow its options and keys."}>
+          <Menu label="Copy game settings from" value={source?.id ?? ""} options={["", ...instances.map((i) => i.id)]} onChange={(share) => onChange({ share })} say={(id) => instances.find((i) => i.id === id)?.name ?? "Off"} />
+        </Line>
+        <Line name="Ice settings" about="Share Ice mods and profiles the same way.">
+          <Switch label="Share Ice settings" on={!!source && values.ice} disabled={!source} onChange={(ice) => onChange({ ice })} />
+        </Line>
+      </Group>
       <Group name="Appearance">
         <Line name="UI scale" about="How big Home and Versions are.">
           <Menu label="UI scale" value={values.scale} options={SCALES} onChange={(scale) => onChange({ scale })} />
@@ -165,6 +176,9 @@ export function Settings({ machine, onChange, onReload, onNotify }: Props) {
         </Line>
         <Line name="Animations" about="Turn off for an interface that never moves.">
           <Switch label="Animations" on={values.motion} onChange={(motion) => onChange({ motion })} />
+        </Line>
+        <Line name="Parallax" about="The Home background shifts a little with your cursor.">
+          <Switch label="Parallax" on={values.motion && values.parallax} disabled={!values.motion} onChange={(parallax) => onChange({ parallax })} />
         </Line>
         <Line name="Discord status" about="Show friends what you play in Iceberg.">
           <Switch label="Discord status" on={values.discord} onChange={(discord) => onChange({ discord })} />

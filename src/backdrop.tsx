@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { Art } from "./catalog"
+import { useDrift } from "./drift"
 import { Mark } from "./icons"
 
 function Scene({ art, onSettle }: { art?: Art, onSettle: () => void }) {
@@ -38,10 +39,13 @@ function expose(img: HTMLImageElement, url: string) {
 
 }
 
-export function Backdrop({ art, deep }: { art?: Art, deep: boolean }) {
+export function Backdrop({ art, deep, drift }: { art?: Art, deep: boolean, drift: boolean }) {
 
+  const root = useRef<HTMLDivElement>(null)
   const url = art?.url ?? ""
   const [scenes, setScenes] = useState([{ url, art }])
+
+  useDrift(root, drift && !deep)
 
   useEffect(() => {
 
@@ -57,7 +61,7 @@ export function Backdrop({ art, deep }: { art?: Art, deep: boolean }) {
     setUnder({ deep, layers: !deep ? under.layers : !under.deep || last?.url === art?.url ? [art] : [last, art] })
 
   return (
-    <div className="backdrop" aria-hidden="true" data-under={deep && settled ? "" : undefined}>
+    <div className="backdrop" ref={root} aria-hidden="true" data-under={deep && settled ? "" : undefined}>
       {scenes.map((s) => (
         <Scene key={s.url} art={s.art} onSettle={() => setScenes((all) => (all.at(-1)!.url === s.url ? all.slice(-1) : all))} />
       ))}

@@ -10,6 +10,7 @@ type Props<T extends string> = {
   onChange: (v: T) => void,
   icon?: React.ReactNode,
   glyph?: (v: T) => React.ReactNode,
+  say?: (v: T) => string,
 }
 
 export function useMenu() {
@@ -59,17 +60,17 @@ export function useMenu() {
 
 }
 
-export function Menu<T extends string>({ label, value, options, usable = options, note, onChange, icon, glyph }: Props<T>) {
+export function Menu<T extends string>({ label, value, options, usable = options, note, onChange, icon, glyph, say = (v) => v }: Props<T>) {
 
   const { open, setOpen, root, keys } = useMenu()
 
   return (
     <div className="menu" ref={root} onKeyDown={keys}>
-      <button type="button" className={icon ? "secondary icon" : "secondary"} data-hint={icon ? label : undefined} data-hint-value={value} data-hint-side="right" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${value}`} onClick={() => setOpen(!open)}>
+      <button type="button" className={icon ? "secondary icon" : "secondary"} data-hint={icon ? label : undefined} data-hint-value={say(value)} data-hint-side="right" aria-haspopup="menu" aria-expanded={open} aria-label={`${label}: ${say(value)}`} onClick={() => setOpen(!open)}>
         {icon ?? (
           <>
             {glyph?.(value)}
-            {value}
+            {say(value)}
             <Chevron />
           </>
         )}
@@ -91,7 +92,7 @@ export function Menu<T extends string>({ label, value, options, usable = options
               }}
             >
               {glyph?.(o)}
-              {o}
+              {say(o)}
               {!usable.includes(o) && <small>{note}</small>}
               {o === value && <Check />}
             </button>

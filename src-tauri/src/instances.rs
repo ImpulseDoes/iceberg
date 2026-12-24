@@ -301,6 +301,10 @@ fn equip(folder: &Path, game: &str, loader: &str) -> Result<(), String> {
     fs::create_dir_all(&mods).and_then(|_| fs::write(&jar, ice)).map_err(|e| format!("Could not add Ice: {e}"))
 }
 
+pub fn find(root: &Path, id: &str) -> Option<PathBuf> {
+    read(root, id).ok().map(|i| root.join(i.id))
+}
+
 pub fn pick(root: &Path, id: Option<&str>, game: &str, loader: &str) -> Result<PathBuf, String> {
 
     let instance = match id {

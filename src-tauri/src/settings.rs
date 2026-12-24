@@ -24,7 +24,10 @@ pub struct Settings {
     pub scale: String,
     pub blur: String,
     pub motion: bool,
+    pub parallax: bool,
     pub discord: bool,
+    pub share: String,
+    pub ice: bool,
 }
 
 impl Default for Settings {
@@ -41,13 +44,16 @@ impl Default for Settings {
             scale: "100%".into(),
             blur: "Normal".into(),
             motion: true,
+            parallax: true,
             discord: true,
+            share: String::new(),
+            ice: true,
         }
     }
 }
 
 #[cfg(windows)]
-fn ram() -> u64 {
+pub fn ram() -> u64 {
 
     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 
@@ -62,7 +68,7 @@ fn ram() -> u64 {
 }
 
 #[cfg(not(windows))]
-fn ram() -> u64 {
+pub fn ram() -> u64 {
     8192
 }
 

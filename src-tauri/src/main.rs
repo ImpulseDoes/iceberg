@@ -9,7 +9,9 @@ mod launch;
 mod optimise;
 mod presence;
 mod settings;
+mod share;
 mod tray;
+mod tune;
 
 use home::home;
 use serde::de::IgnoredAny;

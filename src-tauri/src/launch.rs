@@ -6,7 +6,7 @@ use crate::{
     optimise::optimise,
     presence,
     settings::{self, Settings},
-    tray,
+    share, tray, tune,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -81,10 +81,11 @@ fn allowed(rules: &Value, features: &[&str]) -> bool {
 
         let os = &rule["os"];
         let name = os["name"].as_str().is_none_or(|n| n == SYSTEM);
+        let recent = os["versionRange"]["max"].is_null();
         let arch = os["arch"].as_str().is_none_or(|a| a == "x86" && cfg!(target_arch = "x86"));
         let wanted = rule["features"].as_object().is_none_or(|f| f.iter().all(|(k, v)| v.as_bool() == Some(features.contains(&k.as_str()))));
 
-        if name && arch && wanted { rule["action"] == "allow" } else { allowed }
+        if name && recent && arch && wanted { rule["action"] == "allow" } else { allowed }
     })
 }
 
@@ -129,7 +130,7 @@ fn libraries(root: &Path, profile: &Value, vanilla: &Value) -> Result<Vec<File>,
     Ok(files)
 }
 
-fn arguments(list: &Value, features: &[&str], values: &HashMap<&str, String>) -> Vec<String> {
+pub fn arguments(list: &Value, features: &[&str], values: &HashMap<&str, String>) -> Vec<String> {
 
     let fill = |text: &str| values.iter().fold(text.to_owned(), |text, (key, value)| text.replace(&format!("${{{key}}}"), value));
 
@@ -397,10 +398,13 @@ fn command(root: &Path, folder: &Path, game: &Game, session: &Session, settings:
 
     let mut out = vec![format!("-Xmx{}M", settings.memory)];
 
-    out.extend(words(&settings.args));
+    let own = words(&settings.args);
+
+    out.extend(tune::flags(&game.vanilla, &own, settings.memory, settings::ram()));
+    out.extend(own);
     out.push(format!("-Dice.pass={}", pass(SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis())));
     out.push(format!("-Dice.build={ENV}/{}", env!("COMMIT")));
-    out.push(format!("-Dice.home={}", path(&root.join("ice"))));
+    out.push(format!("-Dice.home={}", path(&[folder.join(share::ICE), root.join("ice")].into_iter().find(|p| p.is_dir()).unwrap_or(root.join("ice")))));
 
     if settings.discord && !presence::ID.is_empty() {
         out.push(format!("-Dice.discord={}", presence::ID));
@@ -501,6 +505,21 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, instanc
         let open = || -> Result<(Child, Vec<File>), String> {
 
             let ready = prepare(&roots, &game, &settings.java, &say)?;
+
+            let shared = root.join("ice");
+            let own = folder.join(share::ICE);
+            let mut homes: Vec<_> = instances::folders(&root.join("instances")).into_iter().map(|(folder, _)| folder.join(share::ICE)).collect();
+
+            if let Some(source) = instances::find(&root.join("instances"), &settings.share) {
+                share::share(&shared, &source, &folder, settings.ice)?;
+            }
+
+            homes.push(shared.clone());
+            share::waypoints(&homes, if own.is_dir() { &own } else { &shared })?;
+
+            if !ready.mods.is_empty() {
+                tune::options(&folder, settings::ram())?;
+            }
 
             say("Starting", None);
 
