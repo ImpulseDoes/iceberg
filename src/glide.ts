@@ -2,18 +2,21 @@ import { type RefObject, useCallback, useEffect, useRef } from "react"
 
 const SMOOTH = 0.13
 const REST = 110
+const SLOP = 5
+const THROW = 0.2
+const FLICK = 250
 
 export function useGlide(ref: RefObject<HTMLElement | null>) {
 
   const s = useRef({ pos: 0, speed: 0, target: 0, then: 0, frame: 0, rest: 0 }).current
 
-  const glide = useCallback((left: number, instant = false) => {
+  const glide = useCallback((left: number, instant = false, speed = 0) => {
 
     const el = ref.current
 
     if (!el) return
 
-    if (!s.frame) [s.pos, s.speed] = [el.scrollLeft, 0]
+    if (!s.frame) [s.pos, s.speed] = [el.scrollLeft, speed]
 
     s.target = Math.min(el.scrollWidth - el.clientWidth, Math.max(0, left))
 
@@ -67,9 +70,81 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
     const el = ref.current!
     const card = () => (el.children[1] as HTMLElement).offsetLeft
 
+    let hold: { id: number, x: number, from: number, at: number, speed: number, then: number, moved: boolean } | undefined
+
+    const down = (e: PointerEvent) => {
+
+      if (e.button || e.pointerType === "touch" || (e.target as Element).closest("[popover]")) return
+
+      hold = { id: e.pointerId, x: e.clientX, from: el.scrollLeft, at: el.scrollLeft, speed: 0, then: e.timeStamp, moved: false }
+
+    }
+
+    const move = (e: PointerEvent) => {
+
+      if (!hold || e.pointerId !== hold.id) return
+
+      if (!hold.moved) {
+
+        if (Math.abs(e.clientX - hold.x) < SLOP) return
+
+        el.querySelector<HTMLElement>(":popover-open")?.hidePopover()
+        el.setPointerCapture(e.pointerId)
+        el.setAttribute("data-moving", "")
+        el.setAttribute("data-held", "")
+        clearTimeout(s.rest)
+        cancelAnimationFrame(s.frame)
+
+        s.frame = 0
+        hold.x = e.clientX
+        hold.from = hold.at = el.scrollLeft
+        hold.then = e.timeStamp
+        hold.moved = true
+
+        return
+
+      }
+
+      const end = el.scrollWidth - el.clientWidth
+      const at = Math.min(end, Math.max(0, hold.from - (e.clientX - hold.x) / el.currentCSSZoom))
+      const dt = Math.max(1, e.timeStamp - hold.then) / 1000
+      const mix = 1 - Math.exp(-dt / 0.03)
+
+      hold.speed += ((at - hold.at) / dt - hold.speed) * mix
+      hold.at = el.scrollLeft = at
+      hold.then = e.timeStamp
+
+    }
+
+    const drop = (e: PointerEvent) => {
+
+      if (!hold || e.pointerId !== hold.id) return
+
+      const { moved, at, then } = hold
+      const speed = e.timeStamp - then > 80 ? 0 : hold.speed
+
+      hold = undefined
+
+      if (!moved) return
+
+      el.removeAttribute("data-held")
+      el.removeAttribute("data-moving")
+
+      const snap = Math.abs(speed) < FLICK ? Math.round : speed > 0 ? Math.ceil : Math.floor
+
+      const to = at + speed * THROW
+      const end = el.scrollWidth - el.clientWidth
+      const last = Math.floor(end / card()) * card()
+
+      glide(speed > -FLICK && to > (last + end) / 2 ? end : snap(to / card()) * card(), false, speed)
+
+    }
+
     const wheel = (e: WheelEvent) => {
 
       if ((e.target as Element).closest("[popover]")) return
+
+      if (hold?.moved) return e.preventDefault()
 
       el.querySelector<HTMLElement>(":popover-open")?.hidePopover()
       e.preventDefault()
@@ -92,6 +167,12 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
     }
 
     el.addEventListener("wheel", wheel, { passive: false })
+    el.addEventListener("pointerdown", down)
+    el.addEventListener("lostpointercapture", drop)
+
+    for (const type of ["pointerup", "pointercancel"] as const) addEventListener(type, drop)
+
+    addEventListener("pointermove", move)
 
     let width = card()
 
@@ -112,7 +193,14 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
     return () => {
 
       resize.disconnect()
+
       el.removeEventListener("wheel", wheel)
+      el.removeEventListener("pointerdown", down)
+      el.removeEventListener("lostpointercapture", drop)
+
+      for (const type of ["pointerup", "pointercancel"] as const) removeEventListener(type, drop)
+
+      removeEventListener("pointermove", move)
       clearTimeout(s.rest)
       cancelAnimationFrame(s.frame)
       s.frame = 0

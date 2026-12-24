@@ -693,6 +693,10 @@ nav button[aria-current]::after {
   will-change: scroll-position, transform;
 }
 
+.strip[data-held] {
+  cursor: grabbing;
+}
+
 .strip[data-moving] .card img {
   transform: none;
 }
