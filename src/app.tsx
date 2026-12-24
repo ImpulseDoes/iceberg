@@ -13,6 +13,7 @@ import type { Run, Step } from "./play"
 import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
 import { Profile, useProfile, Who } from "./profile"
 import { Settings } from "./settings"
+import { Stage } from "./stage"
 import { Stats } from "./stats"
 import { Versions } from "./versions"
 
@@ -305,6 +306,26 @@ export function App() {
   }
 
   const win = getCurrentWindow()
+  const drift = !!prefs?.motion && prefs.parallax
+
+  const stats = <Stats instances={instances} version={pick?.version} versions={byId} />
+
+  const library = pick && (
+    <Versions
+      versions={versions}
+      selected={pick.id}
+      onChoose={choose}
+      shelf={{
+        installs,
+        picks: saved?.picks ?? {},
+        selected: pick.family,
+        run,
+        onPick: take,
+        onView: (i) => (take(i), setPage("Home")),
+        onLaunch: (i) => (take(i), launch({ id: i.version.id, loader: i.loader })),
+      }}
+    />
+  )
 
   return (
     <Preferences value={prefs}>
@@ -337,66 +358,53 @@ export function App() {
         </div>
       </header>
 
-      {pick && <Backdrop art={pick.version.art} deep={page !== "Home"} drift={!!prefs?.motion && prefs.parallax} />}
-      {page === "Account" ? (
-        <Profile {...self} />
-      ) : page === "Settings" ? (
-        machine && <Settings machine={machine} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
-      ) : page === "Stats" ? (
-        <Stats instances={instances} version={pick?.version} versions={byId} />
-      ) : pick ? (
-        <>
-          {page === "Home" && (
-            <Home
-              shelf={shelf}
-              pick={pick}
-              total={versions.length}
-              run={run}
-              onSelect={select}
-              onVersion={choose}
-              onLoader={setLoader}
-              onAll={() => setPage("Versions")}
-              onLaunch={() => launch(pick)}
-              onRename={(name) => rename(pick, name)}
-              onDuplicate={() => duplicate(pick)}
-              onFresh={() => fresh(pick)}
-              onFolder={() => reveal(pick)}
-              onDelete={() => remove(pick)}
-            />
-          )}
-          {page === "Versions" && (
-            <Versions
-              versions={versions}
-              selected={pick.id}
-              onChoose={choose}
-              shelf={{
-                installs,
-                picks: saved?.picks ?? {},
-                selected: pick.family,
-                run,
-                onPick: take,
-                onView: (i) => (take(i), setPage("Home")),
-                onLaunch: (i) => (take(i), launch({ id: i.version.id, loader: i.loader })),
-              }}
-            />
-          )}
-          {page === "Browse" && <Browse version={pick.version} versions={versions} loader={pick.loader} instance={pick.instance} instances={instances} onLoader={setLoader} onChange={look} onNotify={notify} />}
-        </>
-      ) : (
-        <main className="wait">
-          <Mark />
-          {error ? (
-            <>
-              <p>{error}</p>
-              <button className="primary" onClick={load}>
-                Try again
-              </button>
-            </>
-          ) : (
-            <p>Loading versions</p>
-          )}
-        </main>
-      )}
+      {pick && <Backdrop art={pick.version.art} deep={page !== "Home" || !prefs?.classic} drift={drift} />}
+      <Stage page={page} warm={!!pick && [library, stats]}>
+        {page === "Account" ? (
+          <Profile {...self} />
+        ) : page === "Settings" ? (
+          machine && <Settings machine={machine} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
+        ) : page === "Stats" ? stats : pick ? (
+          <>
+            {page === "Home" && (
+              <Home
+                shelf={shelf}
+                pick={pick}
+                total={versions.length}
+                run={run}
+                classic={!!prefs?.classic}
+                drift={drift}
+                onSelect={select}
+                onVersion={choose}
+                onLoader={setLoader}
+                onAll={() => setPage("Versions")}
+                onLaunch={() => launch(pick)}
+                onRename={(name) => rename(pick, name)}
+                onDuplicate={() => duplicate(pick)}
+                onFresh={() => fresh(pick)}
+                onFolder={() => reveal(pick)}
+                onDelete={() => remove(pick)}
+              />
+            )}
+            {page === "Versions" && library}
+            {page === "Browse" && <Browse version={pick.version} versions={versions} loader={pick.loader} instance={pick.instance} instances={instances} onLoader={setLoader} onChange={look} onNotify={notify} />}
+          </>
+        ) : (
+          <main className="wait">
+            <Mark />
+            {error ? (
+              <>
+                <p>{error}</p>
+                <button className="primary" onClick={load}>
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p>Loading versions</p>
+            )}
+          </main>
+        )}
+      </Stage>
       <div className="toast" role="status" data-on={toast.on ? "" : undefined}>
         {toast.text}
       </div>

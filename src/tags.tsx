@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { DROPS, type Family, type Version } from "./catalog"
 import { Chevron } from "./icons"
+import { still } from "./still"
 
 type Props = {
   family: Family,
@@ -18,8 +19,6 @@ type Spot = {
 const MOST = 4
 const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)"
 const TIME = 300
-
-const still = () => "still" in document.documentElement.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches
 
 function measure(el: HTMLElement) {
 

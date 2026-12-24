@@ -14,6 +14,7 @@ export type Prefs = {
   blur: "Off" | "Light" | "Normal" | "Strong",
   motion: boolean,
   parallax: boolean,
+  classic: boolean,
   discord: boolean,
   share: string,
   ice: boolean,

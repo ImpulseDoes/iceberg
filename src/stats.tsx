@@ -34,6 +34,9 @@ type Data = {
   art: Record<string, string[]>,
 }
 
+let known: Data | undefined
+
+const looks = new Map<Theme, Record<string, string>>()
 const DAYS = 14
 const ROWS = 4
 const STEPS = [5, 10, 15, 30, 60, 120, 180, 240, 360]
@@ -114,11 +117,21 @@ function when(date: Date) {
 
 function Towers({ sessions, theme }: { sessions: Session[], theme: Theme }) {
 
-  const [textures, setTextures] = useState<Record<string, string>>()
+  const [, setReady] = useState<Theme>()
+  const textures = looks.get(theme)
 
   useEffect(() => {
 
-    invoke<Record<string, string>>("textures", { names: [theme.top, theme.side, theme.deep] }).then(setTextures, () => setTextures({}))
+    if (looks.has(theme)) return
+
+    const keep = (next: Record<string, string>) => {
+
+      looks.set(theme, next)
+      setReady(theme)
+
+    }
+
+    invoke<Record<string, string>>("textures", { names: [theme.top, theme.side, theme.deep] }).then(keep, () => keep({}))
 
   }, [theme])
 
@@ -192,14 +205,14 @@ function Feat({ value, faces, id = "", children }: { value: string, faces?: stri
 
 export function Stats({ instances = [], version, versions }: { instances?: Instance[], version?: Version, versions: Map<string, Version> }) {
 
-  const [data, setData] = useState<Data>()
+  const [data, setData] = useState(known)
   const [error, setError] = useState<string>()
 
   useEffect(() => {
 
     const load = () => {
 
-      invoke<Data>("stats").then((next) => (setData(next), setError(undefined)), (e) => setError(String(e)))
+      invoke<Data>("stats").then((next) => (setData((known = next)), setError(undefined)), (e) => setError(String(e)))
 
     }
 
@@ -275,7 +288,7 @@ export function Stats({ instances = [], version, versions }: { instances?: Insta
 
               return (
                 <li key={p.id}>
-                  <div className="scenery">{scene ? <img src={scene.thumb} style={{ objectPosition: scene.focus }} alt="" loading="lazy" /> : <Mark />}</div>
+                  <div className="scenery">{scene ? <img src={scene.thumb} style={{ objectPosition: scene.focus }} alt="" loading="lazy" decoding="async" /> : <Mark />}</div>
                   <div>
                     <b>
                       <LoaderIcon name={p.loader} />
@@ -288,7 +301,6 @@ export function Stats({ instances = [], version, versions }: { instances?: Insta
                   <strong>{spell(p.seconds)}</strong>
                 </li>
               )
-
             })}
           </ul>
         </>

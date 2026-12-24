@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef } from "react"
+import { still } from "./still"
 
 const SMOOTH = 0.13
 const REST = 110
@@ -6,7 +7,7 @@ const SLOP = 5
 const THROW = 0.2
 const FLICK = 250
 
-export function useGlide(ref: RefObject<HTMLElement | null>) {
+export function useGlide(ref: RefObject<HTMLElement | null>, pitch?: RefObject<number>) {
 
   const s = useRef({ pos: 0, speed: 0, target: 0, then: 0, frame: 0, rest: 0 }).current
 
@@ -20,7 +21,7 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
 
     s.target = Math.min(el.scrollWidth - el.clientWidth, Math.max(0, left))
 
-    if (instant || "still" in document.documentElement.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (instant || still()) {
 
       cancelAnimationFrame(s.frame)
 
@@ -68,13 +69,13 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
 
     const el = ref.current!
-    const card = () => (el.children[1] as HTMLElement).offsetLeft
+    const card = () => pitch?.current ?? (el.children[1] as HTMLElement).offsetLeft
 
     let hold: { id: number, x: number, from: number, at: number, speed: number, then: number, moved: boolean } | undefined
 
     const down = (e: PointerEvent) => {
 
-      if (e.button || e.pointerType === "touch" || (e.target as Element).closest("[popover]")) return
+      if (e.button || e.pointerType === "touch" || (e.target as Element).closest("[popover], [role=menu], input")) return
 
       hold = { id: e.pointerId, x: e.clientX, from: el.scrollLeft, at: el.scrollLeft, speed: 0, then: e.timeStamp, moved: false }
 
@@ -207,7 +208,7 @@ export function useGlide(ref: RefObject<HTMLElement | null>) {
 
     }
 
-  }, [ref, glide, s])
+  }, [ref, pitch, glide, s])
 
   return glide
 

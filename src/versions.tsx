@@ -31,7 +31,7 @@ function Row({ family, selected, onChoose }: { family: Family, selected: string,
 
   return (
     <section className="family" data-year={family.versions[0].date.getFullYear()}>
-      <div className="thumb">{art ? <img src={art.thumb} style={{ objectPosition: art.focus }} alt="" loading="lazy" /> : <Mark />}</div>
+      <div className="thumb">{art ? <img src={art.thumb} style={{ objectPosition: art.focus }} alt="" loading="lazy" decoding="async" /> : <Mark />}</div>
       <div>
         <h2>{family.name}</h2>
         <p>{peek ? `${peek.id}, ${day(peek.date)}` : (family.drop ?? day(family.versions[0].date))}</p>

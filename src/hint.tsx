@@ -30,7 +30,7 @@ export function Hint() {
       value.textContent = hintValue
       box.dataset.side = hintSide
 
-      const a = anchor.getBoundingClientRect()
+      const a = (anchor.querySelector("[data-hint-spot]") ?? anchor).getBoundingClientRect()
       const [w, h] = [box.offsetWidth, box.offsetHeight]
       const middle = a.left + a.width / 2
       const x = hintSide === "right" ? a.right + Number(hintGap) : Math.max(EDGE, Math.min(middle - w / 2, innerWidth - w - EDGE))

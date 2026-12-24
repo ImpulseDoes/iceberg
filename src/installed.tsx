@@ -51,7 +51,7 @@ export function Installed({ installs, picks, selected, run, tall, onPick, onView
           return (
             <div key={family} className="card" data-on={family === open.family ? "" : undefined} style={{ gridColumn: wide && n === 0 ? "span 2" : undefined }}>
               <button className="face" aria-pressed={family === open.family} aria-label={name(i)} onClick={() => onPick(i)}>
-                {art ? <img {...(big ? sources(art) : { src: art.thumb })} style={{ objectPosition: art.focus }} alt="" /> : <Mark />}
+                {art ? <img {...(big ? sources(art) : { src: art.thumb })} style={{ objectPosition: art.focus }} decoding="async" alt="" /> : <Mark />}
                 <em>
                   <LoaderIcon name={i.loader} />
                   {i.loader}
@@ -64,7 +64,7 @@ export function Installed({ installs, picks, selected, run, tall, onPick, onView
         })}
       </div>
       <aside className="panel">
-        <div className="cover">{version.art ? <img {...(tall ? sources(version.art) : { src: version.art.thumb })} style={{ objectPosition: version.art.focus }} alt="" /> : <Mark />}</div>
+        <div className="cover">{version.art ? <img {...(tall ? sources(version.art) : { src: version.art.thumb })} style={{ objectPosition: version.art.focus }} decoding="async" alt="" /> : <Mark />}</div>
         <h2>{version.drop ?? version.id}</h2>
         {version.about && <p>{version.about}</p>}
         <div className="row">

@@ -180,6 +180,9 @@ export function Settings({ machine, instances = [], onChange, onReload, onNotify
         <Line name="Parallax" about="The Home background shifts a little with your cursor.">
           <Switch label="Parallax" on={values.motion && values.parallax} disabled={!values.motion} onChange={(parallax) => onChange({ parallax })} />
         </Line>
+        <Line name="Old menu" about="Bring back the Home screen with version cards at the bottom.">
+          <Switch label="Old menu" on={values.classic} onChange={(classic) => onChange({ classic })} />
+        </Line>
         <Line name="Discord status" about="Show friends what you play in Iceberg.">
           <Switch label="Discord status" on={values.discord} onChange={(discord) => onChange({ discord })} />
         </Line>

@@ -1,0 +1,1 @@
+export const still = () => "still" in document.documentElement.dataset || matchMedia("(prefers-reduced-motion: reduce)").matches

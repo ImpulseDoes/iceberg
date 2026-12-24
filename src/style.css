@@ -108,6 +108,7 @@ header {
 }
 
 nav {
+  position: relative;
   display: flex;
   gap: 36px;
 }
@@ -125,20 +126,27 @@ nav button[aria-current] {
   color: #fff;
 }
 
-nav button::after {
+nav button[aria-current] {
+  anchor-name: --page;
+}
+
+nav::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  position-anchor: --page;
+  left: anchor(left);
+  right: anchor(right);
   bottom: 5px;
   height: 2px;
   background: var(--ice);
-  transform: scaleX(0);
-  transition: transform 0.25s var(--ease);
+  transition:
+    left 0.46s cubic-bezier(0.32, 0.72, 0, 1),
+    right 0.46s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.2s;
 }
 
-nav button[aria-current]::after {
-  transform: none;
+nav:not(:has([aria-current]))::after {
+  opacity: 0;
 }
 
 .controls {
@@ -643,6 +651,34 @@ nav button[aria-current]::after {
   background: rgb(5 17 36 / 0.22);
 }
 
+.stage {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+}
+
+.reel {
+  height: 100%;
+  will-change: transform;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.warm {
+  left: 100%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.sheet:not([data-slid])>main {
+  animation: surface 0.2s ease-out;
+}
+
 .home,
 .versions {
   --side: calc(var(--margin) / var(--ui));
@@ -980,6 +1016,202 @@ nav button[aria-current]::after {
   overflow: visible;
 }
 
+.columns {
+  display: flex;
+  overflow: hidden;
+}
+
+.floes {
+  position: relative;
+  flex: none;
+  width: calc(var(--pitch) * var(--room));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  will-change: scroll-position;
+}
+
+.floes[data-held] {
+  cursor: grabbing;
+}
+
+.track {
+  position: relative;
+  width: max-content;
+  height: 100%;
+  display: flex;
+}
+
+.floe {
+  position: relative;
+  flex: none;
+  width: calc(var(--pitch) - 3px);
+  height: 100%;
+  margin-right: 3px;
+  overflow: hidden;
+  background: rgb(181 214 240 / 0.12);
+  transition: width 0.45s var(--ease);
+}
+
+.floe[data-on] {
+  width: calc(var(--pitch) * var(--wide) - 3px);
+  cursor: default;
+  background: linear-gradient(#174a86, #0b2547);
+}
+
+.floe::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgb(4 14 30 / 0.6), transparent 16%, transparent 52%, rgb(4 14 30 / 0.88));
+}
+
+.floe:focus-visible {
+  outline-offset: -4px;
+}
+
+.floe .art {
+  position: absolute;
+  inset: -1.2vw;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+
+.floe:hover .art {
+  opacity: 0.85;
+}
+
+.floe[data-on] .art {
+  opacity: 1;
+}
+
+.art img {
+  width: 100%;
+  height: 100%;
+}
+
+.art.soft img {
+  filter: blur(22px);
+  transform: scale(1.12);
+}
+
+.art .mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 84px;
+  transform: translate(-50%, -50%);
+  transition: height 0.45s var(--ease);
+}
+
+.floe[data-on] .mark {
+  height: 38%;
+  opacity: 0.6;
+}
+
+.floe span {
+  position: absolute;
+  z-index: 2;
+  inset: auto 6px 40px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: opacity 0.2s 0.15s;
+}
+
+.floe[data-on] span {
+  opacity: 0;
+  transition: none;
+}
+
+.floe b {
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.floe.all {
+  flex: 1;
+  margin: 0;
+  background: rgb(181 214 240 / 0.16);
+  display: grid;
+  place-content: center;
+  transition: background 0.15s;
+}
+
+.floe.all:hover {
+  background: rgb(181 214 240 / 0.28);
+}
+
+.floe.all::after {
+  display: none;
+}
+
+.columns .hero {
+  left: calc(var(--pitch) * var(--at));
+  bottom: 40px;
+  width: calc(var(--pitch) * var(--wide));
+  padding: 0 var(--side);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.columns .hero[data-new] {
+  animation: surface 0.3s 0.12s ease-out backwards;
+}
+
+.columns .hero>* {
+  pointer-events: auto;
+}
+
+.columns .hero h1 {
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(40px, 12cqi, 72px);
+}
+
+.columns .hero p {
+  width: fit-content;
+}
+
+.columns .actions {
+  width: fit-content;
+  gap: 2px;
+}
+
+.columns .actions>:first-child {
+  margin-right: 6px;
+}
+
+.columns .secondary.icon {
+  width: 40px;
+}
+
+.columns .menu [role="menu"] {
+  top: auto;
+  bottom: calc(100% + 8px);
+  animation-name: rise;
+}
+
+.columns .tune {
+  position: static;
+  width: 40px;
+  height: 46px;
+}
+
+.columns .tune svg {
+  width: 24px;
+  height: 24px;
+}
+
 .versions,
 .browse {
   height: 100%;
@@ -987,7 +1219,6 @@ nav button[aria-current]::after {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   position: relative;
-  animation: surface 0.2s ease-out;
 }
 
 .bar {
@@ -1548,6 +1779,10 @@ nav button[aria-current]::after {
   font-weight: 500;
 }
 
+.results li {
+  animation: surface 0.2s ease-out;
+}
+
 .results li small {
   color: var(--soft);
   line-height: 1.4;
@@ -2001,7 +2236,6 @@ nav button[aria-current]::after {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgb(181 226 251 / 0.35) transparent;
-  animation: surface 0.2s ease-out;
 }
 
 .settings section {

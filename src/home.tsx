@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import type { Pick } from "./app"
 import { LOADERS, usual, type Loader, type Version } from "./catalog"
+import { Columns } from "./columns"
 import { useGlide } from "./glide"
 import { Block, Blocks, LoaderIcon, Mark } from "./icons"
 import { Menu } from "./menu"
@@ -16,6 +17,8 @@ type Props = {
   pick: Slot,
   total: number,
   run?: Run,
+  classic: boolean,
+  drift: boolean,
   onSelect: (key: string) => void,
   onVersion: (v: Version) => void,
   onLoader: (l: Loader) => void,
@@ -75,7 +78,7 @@ function Strip({ shelf, selected, onSelect, onVersion }: StripProps) {
 
 }
 
-export function Home({ shelf, pick, total, run, onSelect, onVersion, onLoader, onAll, onLaunch, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
+export function Home({ shelf, pick, total, run, classic, drift, onSelect, onVersion, onLoader, onAll, onLaunch, onRename, onDuplicate, onFresh, onFolder, onDelete }: Props) {
 
   const { version } = pick
   const [naming, setNaming] = useState<string>()
@@ -90,25 +93,36 @@ export function Home({ shelf, pick, total, run, onSelect, onVersion, onLoader, o
 
   }
 
+  const hero = (
+    <>
+      <Title key={pick.key} name={pick.name} usual={plain} editing={naming === pick.key} onEdit={() => setNaming(pick.key)} onDone={settle} />
+      <p>{pick.name === plain ? about : `${plain} · ${about}`}</p>
+      <div className="actions">
+        <Play pick={pick} run={run} onLaunch={onLaunch} />
+        {!pick.instance && <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />}
+        {!classic && !pick.instance && <Tune family={pick.family} versions={pick.versions} value={pick.id} onChange={onVersion} />}
+        <More
+          key={pick.key}
+          own={!!pick.instance}
+          onRename={() => setNaming(pick.key)}
+          onDuplicate={() => onDuplicate().then(setNaming)}
+          onFresh={() => onFresh().then(setNaming)}
+          onFolder={onFolder}
+          onDelete={onDelete}
+        />
+      </div>
+    </>
+  )
+
+  if (!classic) return (
+    <Columns shelf={shelf} selected={pick.key} total={total} drift={drift} onSelect={onSelect} onAll={onAll}>
+      {hero}
+    </Columns>
+  )
+
   return (
     <main className="home">
-      <section className="hero">
-        <Title key={pick.key} name={pick.name} usual={plain} editing={naming === pick.key} onEdit={() => setNaming(pick.key)} onDone={settle} />
-        <p>{pick.name === plain ? about : `${plain} · ${about}`}</p>
-        <div className="actions">
-          <Play pick={pick} run={run} onLaunch={onLaunch} />
-          {!pick.instance && <Menu label="Mod loader" value={pick.loader} options={LOADERS} usable={version.loaders} note={`not on ${version.id}`} onChange={onLoader} icon={<Block />} glyph={(l) => <LoaderIcon name={l} />} />}
-          <More
-            key={pick.key}
-            own={!!pick.instance}
-            onRename={() => setNaming(pick.key)}
-            onDuplicate={() => onDuplicate().then(setNaming)}
-            onFresh={() => onFresh().then(setNaming)}
-            onFolder={onFolder}
-            onDelete={onDelete}
-          />
-        </div>
-      </section>
+      <section className="hero">{hero}</section>
       <section className="shelf">
         <Strip shelf={shelf} selected={pick.key} onSelect={onSelect} onVersion={onVersion} />
         <button className="card all" onClick={onAll} data-hint={`All ${total} versions`} aria-label={`All ${total} versions`}>

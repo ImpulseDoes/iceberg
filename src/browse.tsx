@@ -156,7 +156,7 @@ export function Browse({ version, versions, loader: picked, instance, instances,
               {data?.hits.map((h) => (
                 <li key={h.project_id}>
                   <button aria-pressed={h.project_id === open?.project_id} onClick={() => setOpen(h)}>
-                    {h.icon_url ? <img src={h.icon_url} alt="" loading="lazy" /> : <i />}
+                    {h.icon_url ? <img src={h.icon_url} alt="" loading="lazy" decoding="async" /> : <i />}
                     <span>
                       <b>
                         {h.title}
