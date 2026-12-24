@@ -33,10 +33,10 @@ pub struct Content {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Instance {
     #[serde(default)]
-    id: String,
-    name: String,
-    game: String,
-    loader: String,
+    pub id: String,
+    pub name: String,
+    pub game: String,
+    pub loader: String,
     #[serde(default)]
     own: bool,
     #[serde(default)]
@@ -105,7 +105,7 @@ fn write(root: &Path, instance: &Instance) -> Result<(), String> {
     store(&root.join(&instance.id).join("instance.json"), &text)
 }
 
-fn list(root: &Path) -> Vec<Instance> {
+pub fn list(root: &Path) -> Vec<Instance> {
 
     let mut all: Vec<_> = fs::read_dir(root).into_iter().flatten().flatten().filter_map(|e| read(root, e.file_name().to_str()?).ok()).collect();
 

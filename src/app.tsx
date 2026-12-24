@@ -13,6 +13,7 @@ import type { Run, Step } from "./play"
 import { BLUR, Preferences, type Machine, type Prefs } from "./prefs"
 import { Profile, useProfile, Who } from "./profile"
 import { Settings } from "./settings"
+import { Stats } from "./stats"
 import { Versions } from "./versions"
 
 export type Pick = {
@@ -26,10 +27,10 @@ type Saved = {
   selected: string,
 }
 
-const PAGES = ["Home", "Versions", "Browse"] as const
+const PAGES = ["Home", "Versions", "Browse", "Stats"] as const
 export type Page = (typeof PAGES)[number] | "Settings" | "Account"
 const KEY = "iceberg.home"
-const PLACES: Partial<Record<Page, string>> = { Home: "In the launcher", Versions: "Browsing versions", Settings: "In the settings", Account: "In the launcher" }
+const PLACES: Partial<Record<Page, string>> = { Home: "In the launcher", Versions: "Browsing versions", Stats: "Looking at stats", Settings: "In the settings", Account: "In the launcher" }
 
 function restore(): Saved | null {
 
@@ -341,6 +342,8 @@ export function App() {
         <Profile {...self} />
       ) : page === "Settings" ? (
         machine && <Settings machine={machine} instances={instances} onChange={prefer} onReload={measure} onNotify={notify} />
+      ) : page === "Stats" ? (
+        <Stats instances={instances} version={pick?.version} versions={byId} />
       ) : pick ? (
         <>
           {page === "Home" && (

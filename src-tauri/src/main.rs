@@ -10,6 +10,8 @@ mod optimise;
 mod presence;
 mod settings;
 mod share;
+mod stats;
+mod textures;
 mod tray;
 mod tune;
 
@@ -196,6 +198,7 @@ fn main() {
             launch::launch,
             presence::presence,
             settings::settings,
+            stats::stats, stats::textures,
             settings::save_settings,
             settings::clear_cache,
             settings::choose_java,

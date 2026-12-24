@@ -6,7 +6,7 @@ use crate::{
     optimise::optimise,
     presence,
     settings::{self, Settings},
-    share, tray, tune,
+    share, stats, tray, tune,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -501,6 +501,8 @@ pub async fn launch(app: tauri::AppHandle, game: String, loader: String, instanc
         let session = session(&app)?;
         let roots = Roots { theirs: official(&app)?, ours: root.clone() };
         let folder = instances::pick(&root.join("instances"), instance.as_deref(), &game, &loader)?;
+
+        let _ = stats::sync(&root);
 
         let open = || -> Result<(Child, Vec<File>), String> {
 
