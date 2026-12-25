@@ -42,6 +42,7 @@ export function Columns({ shelf, selected, total, drift, onSelect, onAll, childr
   const size = measure(width, shelf.length)
   const moved = useRef(selected)
   const at = Math.max(0, shelf.findIndex((p) => p.key === selected))
+  const behind = shelf[at]?.version.art
 
   pitch.current = size.pitch
 
@@ -98,6 +99,7 @@ export function Columns({ shelf, selected, total, drift, onSelect, onAll, childr
         )}
       </div>
       <button className="floe all" onClick={onAll} data-hint={`All ${total} versions`} aria-label={`All ${total} versions`}>
+        {behind && <img key={behind.thumb} className="through" src={behind.thumb} style={{ objectPosition: behind.focus }} alt="" />}
         <i data-hint-spot>
           <Blocks />
         </i>

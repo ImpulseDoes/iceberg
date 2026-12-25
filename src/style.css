@@ -1180,6 +1180,25 @@ nav:not(:has([aria-current]))::after {
   display: none;
 }
 
+.floe.all .through {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  filter: blur(4px) brightness(0.72);
+  opacity: 0.7;
+  animation: surface 0.4s ease-out;
+  transition: opacity 0.2s;
+}
+
+.floe.all:hover .through {
+  opacity: 0.95;
+}
+
+.floe.all i {
+  position: relative;
+}
+
 .columns .hero {
   left: calc(var(--pitch) * var(--at));
   bottom: 40px;
